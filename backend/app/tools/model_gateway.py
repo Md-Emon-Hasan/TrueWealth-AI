@@ -5,11 +5,22 @@ from app.core.config import (GATEWAY_CACHE_TTL, GATEWAY_RETRY_LIMIT,
                              MODEL_ANSWER, MODEL_CLASSIFY, MODEL_REASONING)
 from app.core.logger import logger
 
+
+def _chain(*model_ids):
+    """Order-preserving dedupe.
+
+    Two tiers may resolve to the same model id, and retrying the identical model after
+    it has already failed its own retry budget just burns latency for no new outcome.
+    """
+    seen = set()
+    return [m for m in model_ids if m and not (m in seen or seen.add(m))]
+
+
 # each tier falls back to the next-cheaper Groq model on rate limits, never to another provider
 TIER_CHAINS = {
-    "answer": [MODEL_ANSWER, MODEL_REASONING, MODEL_CLASSIFY],
-    "reasoning": [MODEL_REASONING, MODEL_CLASSIFY],
-    "classify": [MODEL_CLASSIFY],
+    "answer": _chain(MODEL_ANSWER, MODEL_REASONING, MODEL_CLASSIFY),
+    "reasoning": _chain(MODEL_REASONING, MODEL_CLASSIFY),
+    "classify": _chain(MODEL_CLASSIFY),
 }
 
 _response_cache = TTLCache(maxsize=256, ttl=GATEWAY_CACHE_TTL)

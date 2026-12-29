@@ -87,3 +87,9 @@ desktop.ini
 .gemini/
 .agent/
 brain/
+.claude/
+# deepeval writes a local cache/telemetry dir next to the eval runs
+.deepeval/
+backend/.deepeval/
+# runtime logs: regenerated on every run, nothing to review in a diff
+backend/logs/

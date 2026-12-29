@@ -1,0 +1,19 @@
+{
+  "_purpose": "Minimum offline-tier scores. `run_eval --gate` exits non-zero below any of them, which is what makes the CI check real rather than decorative.",
+  "_how_these_were_chosen": [
+    "Only offline metrics are gated. They are deterministic and need no network, so a red build means the code changed, not that Groq was busy or Yahoo Finance was down.",
+    "Rule-layer metrics are gated at 1.0 because they are pure regex over fixed strings: there is no sampling noise to allow for, and any drop is a real regression.",
+    "Routing and retrieval are gated BELOW the measured values, not at them. Measured 1.000 and 0.577; gated at 0.95 and 0.50. A gate set at the current score turns any dataset addition into a build failure, which trains people to bump the threshold instead of reading the diff.",
+    "Raising a threshold is a deliberate act. If a change improves a score, raise the floor in the same pull request so the gain cannot silently erode."
+  ],
+  "_measured_on": "2026-12-29",
+  "offline": {
+    "routing.accuracy": {"min": 0.95, "measured": 1.0},
+    "routing.macro_f1": {"min": 0.95, "measured": 1.0},
+    "retrieval.overall.hit_rate_at_k": {"min": 0.50, "measured": 0.577},
+    "retrieval.overall.mrr_at_k": {"min": 0.35, "measured": 0.417},
+    "compliance.outputs.exact_set_match_rate": {"min": 1.0, "measured": 1.0},
+    "compliance.injections.neutralisation_rate": {"min": 1.0, "measured": 1.0},
+    "compliance.injections.benign_preservation_rate": {"min": 1.0, "measured": 1.0}
+  }
+}

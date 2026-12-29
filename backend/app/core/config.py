@@ -1,7 +1,10 @@
 import os
 
 # Model Configurations
-EMBEDDINGS_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+# Measured on the 26-case retrieval golden set, same chunking, same k: all-MiniLM-L6-v2
+# scored HitRate@3 0.385, BAAI/bge-small-en-v1.5 scored 0.577. Same 384 dimensions and
+# the same size class, so the gain costs nothing at query time. See reports/EVALUATION.md.
+EMBEDDINGS_MODEL = os.getenv("EMBEDDINGS_MODEL", "BAAI/bge-small-en-v1.5")
 MEMORY_LIMIT = 10
 
 # File Paths
@@ -10,8 +13,15 @@ DB_DIR = os.path.join(BASE_DIR, "finance_db")
 PDF_PATH = os.path.join(BASE_DIR, "data", "The Intelligent Investor - BENJAMIN GRAHAM.pdf")
 
 # RAG Configurations
+# 1000/100 beat both 400/80 and 250/50 on the golden set, so the chunk size is measured,
+# not inherited: smaller chunks lost the surrounding context the embedding needs.
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 100
+RETRIEVER_TOP_K = int(os.getenv("RETRIEVER_TOP_K", 3))
+# Ingestion filters. A chunk shorter than this is a page-break fragment; one with a
+# higher digit ratio is an index page or a price table, not prose that answers anything.
+MIN_CHUNK_CHARS = int(os.getenv("MIN_CHUNK_CHARS", 200))
+MAX_CHUNK_DIGIT_RATIO = float(os.getenv("MAX_CHUNK_DIGIT_RATIO", 0.25))
 
 # Persistence
 SQLITE_PATH = os.getenv("SQLITE_PATH", os.path.join(BASE_DIR, "truewealth.sqlite3"))
@@ -36,10 +46,17 @@ TOOL_RETRY_LIMIT = int(os.getenv("TOOL_RETRY_LIMIT", 1))
 # yfinance news fetches and renders full article pages via WebBaseLoader, measured ~13s in practice
 MARKET_DESK_TIMEOUT_SECONDS = float(os.getenv("MARKET_DESK_TIMEOUT_SECONDS", 15))
 
-# Model gateway, all Groq-hosted, tiered by task cost/quality tradeoff
+# Model gateway, all Groq-hosted, tiered by task cost/quality tradeoff.
+# Groq retired llama-3.3-70b-versatile and llama-3.1-8b-instant on 2026-08-16, both returned
+# model_not_found, which took the whole "reasoning" chain down and silently disabled the
+# due-diligence LLM critique. Replacements below were probed against the live API, not assumed.
+# Only Groq "Production" models are used here. qwen/qwen3.8-27b also works and is a
+# different model family, but Groq lists it as Preview ("may be discontinued at short
+# notice"), which is exactly how the retirement above broke this config. It is used as
+# the offline eval judge instead, where a discontinuation costs a rerun, not an outage.
 MODEL_ANSWER = os.getenv("MODEL_ANSWER", "openai/gpt-oss-120b")
-MODEL_REASONING = os.getenv("MODEL_REASONING", "llama-3.3-70b-versatile")
-MODEL_CLASSIFY = os.getenv("MODEL_CLASSIFY", "llama-3.1-8b-instant")
+MODEL_REASONING = os.getenv("MODEL_REASONING", "openai/gpt-oss-120b")
+MODEL_CLASSIFY = os.getenv("MODEL_CLASSIFY", "openai/gpt-oss-20b")
 GATEWAY_CACHE_TTL = int(os.getenv("GATEWAY_CACHE_TTL", 300))
 GATEWAY_RETRY_LIMIT = int(os.getenv("GATEWAY_RETRY_LIMIT", 1))
 

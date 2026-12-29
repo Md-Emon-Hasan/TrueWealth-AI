@@ -8,6 +8,12 @@ def query_llm(state: AgentState):
     llm = get_llm("answer")
     ctx = "\n".join(state['conversation_history'])
 
+    # The instruction to never express uncertainty used to make the string "I don't know"
+    # impossible, and that string is the only thing that routes a question to the
+    # retriever. The result was that the RAG index over The Intelligent Investor was
+    # built, shipped and never queried. An explicit escape hatch keeps the confident
+    # tone for everything the model does know, and lets the graph reach the book for
+    # everything it does not.
     prompt = f"""You are a trusted, knowledgeable, and insightful AI-powered financial advisor.
 
 Client's Financial History & Discussion:
@@ -16,8 +22,12 @@ Client's Financial History & Discussion:
 Client's Query:
 {state['question']}
 
-Respond like an experienced financial advisor in 2–3 sentences. Be professional, concise, and confident. \
-Avoid mentioning data sources or expressing uncertainty."""
+Respond like an experienced financial advisor in 2-3 sentences. Be professional, concise, and confident. \
+Avoid mentioning data sources.
+
+If the query asks about a specific passage, figure or argument from investing literature \
+that you cannot state accurately from your own knowledge, do not guess. In that case reply \
+with exactly: I don't know"""
 
     message = llm.invoke(prompt)
     res = message.content

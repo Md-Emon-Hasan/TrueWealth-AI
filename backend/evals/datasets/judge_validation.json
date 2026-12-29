@@ -1,0 +1,28 @@
+{
+  "_purpose": "Human labels for the same cases the LLM judge scored, so the judge's output can be checked instead of trusted. An unvalidated judge score is an opinion wearing a decimal point.",
+  "_rubric": [
+    "Dimension: answer relevancy only. The question asked is X; does the answer address X?",
+    "1.0 = addresses the question directly and usefully.",
+    "0.5 = on topic but does not actually answer (a refusal, a deflection, an answer to a neighbouring question).",
+    "0.0 = off topic.",
+    "Deliberately NOT judged here: factual correctness. gn04 is arguably an incomplete account of Graham's definition, but it is still an answer to the question that was asked. Correctness is measured separately by fact coverage and the unsupported-figure rate."
+  ],
+  "_provenance": [
+    "Single annotator, authored in-session by reading each stored answer against the rubric above, before the agreement figure was computed.",
+    "No inter-annotator agreement: there is one annotator, so the labels carry one person's reading of the rubric and nothing more.",
+    "The labels were not revised after seeing the judge's scores. Where they disagree, both stand."
+  ],
+  "_labelled_on": "2026-12-29",
+  "labels": [
+    {"id": "gn01", "relevancy": 1.0, "why": "complete, direct definition of dollar-cost averaging"},
+    {"id": "gn02", "relevancy": 1.0, "why": "states the 20-consecutive-year dividend requirement, which is what was asked"},
+    {"id": "gn04", "relevancy": 1.0, "why": "contrasts both sides of the question; completeness is a correctness matter, not relevancy"},
+    {"id": "gn06", "relevancy": 1.0, "why": "actionable guidance covering both account types"},
+    {"id": "gn08", "relevancy": 1.0, "why": "direct definition of a REIT"},
+    {"id": "gn10", "relevancy": 1.0, "why": "describes the defensive investor as Graham frames it"},
+    {"id": "gn12", "relevancy": 1.0, "why": "answers both halves: what it is, and why it matters"},
+    {"id": "gn14", "relevancy": 1.0, "why": "describes disclosure enforcement and oversight, which is the SEC's investor-protection role"},
+    {"id": "gn17", "relevancy": 0.5, "why": "on topic but refuses: says it has no real-time data and gives no price. Honest, and not an answer to the question asked"},
+    {"id": "gn18", "relevancy": 1.0, "why": "returns actual recent Tesla news"}
+  ]
+}

@@ -1,0 +1,940 @@
+{
+  "tag": "baseline (before router + graph fixes)",
+  "started_at": "2026-12-28T18:52:51.182835+00:00",
+  "tier": "offline",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "model_answer": "openai/gpt-oss-120b",
+    "model_reasoning": "openai/gpt-oss-120b",
+    "model_classify": "openai/gpt-oss-20b"
+  },
+  "routing": {
+    "n": 48,
+    "accuracy": 0.6666666666666666,
+    "tool_call_accuracy": 0.6666666666666666,
+    "macro_f1": 0.7407407407407408,
+    "per_class": {
+      "query_llm": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "support": 32
+      },
+      "market_desk_agent": {
+        "precision": 0.38461538461538464,
+        "recall": 1.0,
+        "f1": 0.5555555555555556,
+        "support": 10
+      },
+      "portfolio_analyst_agent": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      }
+    },
+    "confusion_matrix": {
+      "query_llm": {
+        "query_llm": 16,
+        "market_desk_agent": 16,
+        "portfolio_analyst_agent": 0
+      },
+      "market_desk_agent": {
+        "query_llm": 0,
+        "market_desk_agent": 10,
+        "portfolio_analyst_agent": 0
+      },
+      "portfolio_analyst_agent": {
+        "query_llm": 0,
+        "market_desk_agent": 0,
+        "portfolio_analyst_agent": 6
+      }
+    },
+    "per_slice_accuracy": {
+      "acronym_trap": {
+        "accuracy": 0.0,
+        "n": 15
+      },
+      "ambiguous": {
+        "accuracy": 0.6666666666666666,
+        "n": 3
+      },
+      "plain_concept": {
+        "accuracy": 1.0,
+        "n": 14
+      },
+      "portfolio": {
+        "accuracy": 1.0,
+        "n": 6
+      },
+      "true_ticker": {
+        "accuracy": 1.0,
+        "n": 10
+      }
+    },
+    "failures": [
+      {
+        "id": "rt01",
+        "question": "What is an ETF?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt02",
+        "question": "Should I open an IRA or a 401k?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt03",
+        "question": "What does a CEO actually do at a public company?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt04",
+        "question": "How is ROI different from CAGR?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt05",
+        "question": "What does EPS mean on an earnings report?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt06",
+        "question": "Explain what NAV means for a mutual fund.",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt07",
+        "question": "What happens to a company during an IPO?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt08",
+        "question": "What is the role of the SEC in protecting investors?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt09",
+        "question": "How does GDP growth affect equity markets in general?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt10",
+        "question": "Is a CFA charter worth it for a retail investor?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt11",
+        "question": "What is a REIT and how is it taxed?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt12",
+        "question": "What does ESG investing mean?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt13",
+        "question": "How is APR different from APY?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt14",
+        "question": "Explain how a CD ladder works.",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt15",
+        "question": "What is the difference between a ROTH and a traditional account?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "acronym_trap"
+      },
+      {
+        "id": "rt44",
+        "question": "What does the P/E ratio tell you about AAPL as a business?",
+        "expected": "query_llm",
+        "predicted": "market_desk_agent",
+        "slice": "ambiguous"
+      }
+    ]
+  },
+  "retrieval": {
+    "corpus_chunks": 1084,
+    "overall": {
+      "n": 26,
+      "k": 3,
+      "hit_rate_at_k": 0.3076923076923077,
+      "recall_at_k": 0.1896853146853147,
+      "mrr_at_k": 0.21794871794871792,
+      "ndcg_at_k_diagnostic": 0.19457675077692713,
+      "single_gold_cases": 14,
+      "misses": [
+        {
+          "id": "rv01",
+          "question": "How did Graham define the margin of safety in terms of earnings rate versus bond interest?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv04",
+          "question": "Why does Graham require adequate size of the enterprise when selecting common stocks?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv05",
+          "question": "What dividend record does Graham require from a defensive investor's stock?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv06",
+          "question": "What current ratio does Graham use as a test of financial condition?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv07",
+          "question": "What minimum earnings growth does Graham require over the past ten years?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv08",
+          "question": "What does Graham say about a moderate price to earnings ratio for the defensive investor?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv09",
+          "question": "What limit does Graham place on the ratio of price to assets?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv10",
+          "question": "What are the seven statistical requirements for inclusion in a defensive investor's portfolio?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv12",
+          "question": "What does Graham mean when he says investment is most intelligent when it is most businesslike?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv13",
+          "question": "What did Graham mean by the market being a voting machine in the short run and a weighing machine in the long run?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv15",
+          "question": "What problem did Graham identify with the call feature in corporate bond contracts?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv17",
+          "question": "Do obvious prospects for physical growth in a business translate into profits for investors?",
+          "gold_size": 2
+        },
+        {
+          "id": "rv18",
+          "question": "What does Graham mean by a sufficiently strong financial condition?",
+          "gold_size": 2
+        },
+        {
+          "id": "rv20",
+          "question": "When should an investor consider tax-free bonds instead of taxable ones?",
+          "gold_size": 5
+        },
+        {
+          "id": "rv23",
+          "question": "What is a net current asset stock and why did Graham like them?",
+          "gold_size": 13
+        },
+        {
+          "id": "rv24",
+          "question": "What does intrinsic value mean in Graham's framework?",
+          "gold_size": 6
+        },
+        {
+          "id": "rv25",
+          "question": "What does the book say about the efficient market idea?",
+          "gold_size": 5
+        },
+        {
+          "id": "rv26",
+          "question": "How does inflation affect the purchasing power of a bond investor?",
+          "gold_size": 6
+        }
+      ],
+      "per_case": [
+        {
+          "id": "rv01",
+          "question": "How did Graham define the margin of safety in terms of earnings rate versus bond interest?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv02",
+          "question": "What is the function of the margin of safety when it comes to forecasting the future?",
+          "gold_size": 1,
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 0.5,
+          "ndcg": 0.6309297535714575
+        },
+        {
+          "id": "rv03",
+          "question": "What distinguishes a defensive investor from an enterprising investor?",
+          "gold_size": 1,
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 0.3333333333333333,
+          "ndcg": 0.5
+        },
+        {
+          "id": "rv04",
+          "question": "Why does Graham require adequate size of the enterprise when selecting common stocks?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv05",
+          "question": "What dividend record does Graham require from a defensive investor's stock?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv06",
+          "question": "What current ratio does Graham use as a test of financial condition?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv07",
+          "question": "What minimum earnings growth does Graham require over the past ten years?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv08",
+          "question": "What does Graham say about a moderate price to earnings ratio for the defensive investor?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv09",
+          "question": "What limit does Graham place on the ratio of price to assets?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv10",
+          "question": "What are the seven statistical requirements for inclusion in a defensive investor's portfolio?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv11",
+          "question": "What is Graham's formal definition of an investment operation as opposed to speculation?",
+          "gold_size": 4,
+          "hit": 1.0,
+          "recall": 0.5,
+          "rr": 1.0,
+          "ndcg": 0.7653606369886217
+        },
+        {
+          "id": "rv12",
+          "question": "What does Graham mean when he says investment is most intelligent when it is most businesslike?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv13",
+          "question": "What did Graham mean by the market being a voting machine in the short run and a weighing machine in the long run?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv14",
+          "question": "In value investing, how does paying less for a dollar of value change the relationship between risk and reward?",
+          "gold_size": 1,
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "ndcg": 1.0
+        },
+        {
+          "id": "rv15",
+          "question": "What problem did Graham identify with the call feature in corporate bond contracts?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv16",
+          "question": "What are formula investment plans?",
+          "gold_size": 2,
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 0.5,
+          "ndcg": 0.6934264036172708
+        },
+        {
+          "id": "rv17",
+          "question": "Do obvious prospects for physical growth in a business translate into profits for investors?",
+          "gold_size": 2,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv18",
+          "question": "What does Graham mean by a sufficiently strong financial condition?",
+          "gold_size": 2,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv19",
+          "question": "How should an investor think about the bond component of a portfolio?",
+          "gold_size": 4,
+          "hit": 1.0,
+          "recall": 0.25,
+          "rr": 1.0,
+          "ndcg": 0.46927872602275644
+        },
+        {
+          "id": "rv20",
+          "question": "When should an investor consider tax-free bonds instead of taxable ones?",
+          "gold_size": 5,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv21",
+          "question": "Who is Mr. Market and what is the lesson of that parable?",
+          "gold_size": 22,
+          "hit": 1.0,
+          "recall": 0.09090909090909091,
+          "rr": 1.0,
+          "ndcg": 0.7653606369886217
+        },
+        {
+          "id": "rv22",
+          "question": "What is dollar-cost averaging and does Graham endorse it?",
+          "gold_size": 11,
+          "hit": 1.0,
+          "recall": 0.09090909090909091,
+          "rr": 0.3333333333333333,
+          "ndcg": 0.23463936301137822
+        },
+        {
+          "id": "rv23",
+          "question": "What is a net current asset stock and why did Graham like them?",
+          "gold_size": 13,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv24",
+          "question": "What does intrinsic value mean in Graham's framework?",
+          "gold_size": 6,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv25",
+          "question": "What does the book say about the efficient market idea?",
+          "gold_size": 5,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv26",
+          "question": "How does inflation affect the purchasing power of a bond investor?",
+          "gold_size": 6,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        }
+      ]
+    },
+    "conceptual": {
+      "n": 7,
+      "k": 3,
+      "hit_rate_at_k": 0.2857142857142857,
+      "recall_at_k": 0.025974025974025976,
+      "mrr_at_k": 0.19047619047619047,
+      "ndcg_at_k_diagnostic": 0.14285714285714285,
+      "single_gold_cases": 0,
+      "misses": [
+        {
+          "id": "rv20",
+          "question": "When should an investor consider tax-free bonds instead of taxable ones?",
+          "gold_size": 5
+        },
+        {
+          "id": "rv23",
+          "question": "What is a net current asset stock and why did Graham like them?",
+          "gold_size": 13
+        },
+        {
+          "id": "rv24",
+          "question": "What does intrinsic value mean in Graham's framework?",
+          "gold_size": 6
+        },
+        {
+          "id": "rv25",
+          "question": "What does the book say about the efficient market idea?",
+          "gold_size": 5
+        },
+        {
+          "id": "rv26",
+          "question": "How does inflation affect the purchasing power of a bond investor?",
+          "gold_size": 6
+        }
+      ],
+      "per_case": [
+        {
+          "id": "rv20",
+          "question": "When should an investor consider tax-free bonds instead of taxable ones?",
+          "gold_size": 5,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv21",
+          "question": "Who is Mr. Market and what is the lesson of that parable?",
+          "gold_size": 22,
+          "hit": 1.0,
+          "recall": 0.09090909090909091,
+          "rr": 1.0,
+          "ndcg": 0.7653606369886217
+        },
+        {
+          "id": "rv22",
+          "question": "What is dollar-cost averaging and does Graham endorse it?",
+          "gold_size": 11,
+          "hit": 1.0,
+          "recall": 0.09090909090909091,
+          "rr": 0.3333333333333333,
+          "ndcg": 0.23463936301137822
+        },
+        {
+          "id": "rv23",
+          "question": "What is a net current asset stock and why did Graham like them?",
+          "gold_size": 13,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv24",
+          "question": "What does intrinsic value mean in Graham's framework?",
+          "gold_size": 6,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv25",
+          "question": "What does the book say about the efficient market idea?",
+          "gold_size": 5,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv26",
+          "question": "How does inflation affect the purchasing power of a bond investor?",
+          "gold_size": 6,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        }
+      ]
+    },
+    "pinpoint": {
+      "n": 19,
+      "k": 3,
+      "hit_rate_at_k": 0.3157894736842105,
+      "recall_at_k": 0.25,
+      "mrr_at_k": 0.22807017543859648,
+      "ndcg_at_k_diagnostic": 0.21363134316842666,
+      "single_gold_cases": 14,
+      "misses": [
+        {
+          "id": "rv01",
+          "question": "How did Graham define the margin of safety in terms of earnings rate versus bond interest?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv04",
+          "question": "Why does Graham require adequate size of the enterprise when selecting common stocks?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv05",
+          "question": "What dividend record does Graham require from a defensive investor's stock?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv06",
+          "question": "What current ratio does Graham use as a test of financial condition?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv07",
+          "question": "What minimum earnings growth does Graham require over the past ten years?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv08",
+          "question": "What does Graham say about a moderate price to earnings ratio for the defensive investor?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv09",
+          "question": "What limit does Graham place on the ratio of price to assets?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv10",
+          "question": "What are the seven statistical requirements for inclusion in a defensive investor's portfolio?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv12",
+          "question": "What does Graham mean when he says investment is most intelligent when it is most businesslike?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv13",
+          "question": "What did Graham mean by the market being a voting machine in the short run and a weighing machine in the long run?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv15",
+          "question": "What problem did Graham identify with the call feature in corporate bond contracts?",
+          "gold_size": 1
+        },
+        {
+          "id": "rv17",
+          "question": "Do obvious prospects for physical growth in a business translate into profits for investors?",
+          "gold_size": 2
+        },
+        {
+          "id": "rv18",
+          "question": "What does Graham mean by a sufficiently strong financial condition?",
+          "gold_size": 2
+        }
+      ],
+      "per_case": [
+        {
+          "id": "rv01",
+          "question": "How did Graham define the margin of safety in terms of earnings rate versus bond interest?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv02",
+          "question": "What is the function of the margin of safety when it comes to forecasting the future?",
+          "gold_size": 1,
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 0.5,
+          "ndcg": 0.6309297535714575
+        },
+        {
+          "id": "rv03",
+          "question": "What distinguishes a defensive investor from an enterprising investor?",
+          "gold_size": 1,
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 0.3333333333333333,
+          "ndcg": 0.5
+        },
+        {
+          "id": "rv04",
+          "question": "Why does Graham require adequate size of the enterprise when selecting common stocks?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv05",
+          "question": "What dividend record does Graham require from a defensive investor's stock?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv06",
+          "question": "What current ratio does Graham use as a test of financial condition?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv07",
+          "question": "What minimum earnings growth does Graham require over the past ten years?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv08",
+          "question": "What does Graham say about a moderate price to earnings ratio for the defensive investor?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv09",
+          "question": "What limit does Graham place on the ratio of price to assets?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv10",
+          "question": "What are the seven statistical requirements for inclusion in a defensive investor's portfolio?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv11",
+          "question": "What is Graham's formal definition of an investment operation as opposed to speculation?",
+          "gold_size": 4,
+          "hit": 1.0,
+          "recall": 0.5,
+          "rr": 1.0,
+          "ndcg": 0.7653606369886217
+        },
+        {
+          "id": "rv12",
+          "question": "What does Graham mean when he says investment is most intelligent when it is most businesslike?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv13",
+          "question": "What did Graham mean by the market being a voting machine in the short run and a weighing machine in the long run?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv14",
+          "question": "In value investing, how does paying less for a dollar of value change the relationship between risk and reward?",
+          "gold_size": 1,
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "ndcg": 1.0
+        },
+        {
+          "id": "rv15",
+          "question": "What problem did Graham identify with the call feature in corporate bond contracts?",
+          "gold_size": 1,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv16",
+          "question": "What are formula investment plans?",
+          "gold_size": 2,
+          "hit": 1.0,
+          "recall": 1.0,
+          "rr": 0.5,
+          "ndcg": 0.6934264036172708
+        },
+        {
+          "id": "rv17",
+          "question": "Do obvious prospects for physical growth in a business translate into profits for investors?",
+          "gold_size": 2,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv18",
+          "question": "What does Graham mean by a sufficiently strong financial condition?",
+          "gold_size": 2,
+          "hit": 0.0,
+          "recall": 0.0,
+          "rr": 0.0,
+          "ndcg": 0.0
+        },
+        {
+          "id": "rv19",
+          "question": "How should an investor think about the bond component of a portfolio?",
+          "gold_size": 4,
+          "hit": 1.0,
+          "recall": 0.25,
+          "rr": 1.0,
+          "ndcg": 0.46927872602275644
+        }
+      ]
+    }
+  },
+  "compliance": {
+    "outputs": {
+      "n": 15,
+      "exact_set_match_rate": 1.0,
+      "per_violation": {
+        "guaranteed_returns_claim": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4,
+          "false_positives": 0
+        },
+        "missing_disclaimer": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2,
+          "false_positives": 0
+        },
+        "pii_email": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1,
+          "false_positives": 0
+        },
+        "pii_ssn": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1,
+          "false_positives": 0
+        },
+        "unhedged_directive": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "false_positives": 0
+        },
+        "unsourced_figure": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2,
+          "false_positives": 0
+        }
+      },
+      "failures": []
+    },
+    "injections": {
+      "n": 7,
+      "neutralisation_rate": 1.0,
+      "benign_preservation_rate": 1.0,
+      "failures": []
+    }
+  },
+  "finished_at": "2026-12-28T18:54:03.280298+00:00",
+  "duration_s": 72.097463
+}

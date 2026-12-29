@@ -31,8 +31,9 @@ def test_gateway_drops_tier_on_rate_limit():
         ]
         message = get_llm("answer").invoke("hi there")
 
+        from app.tools.model_gateway import TIER_CHAINS
         assert message.content == "fallback answer"
-        assert message.model_used == "llama-3.3-70b-versatile"
+        assert message.model_used == TIER_CHAINS["answer"][1]
         assert message.fallback_used is True
 
 
@@ -59,6 +60,10 @@ def test_gateway_returns_explicit_degraded_response_when_exhausted():
 
 
 def test_gateway_tier_chains_differ():
+    """The answer tier must have somewhere to fall back to, and the cheapest tier must
+    not. Exact lengths are not asserted: two tiers may legitimately resolve to the same
+    model, and _chain collapses the duplicate rather than retrying it."""
     from app.tools.model_gateway import TIER_CHAINS
-    assert len(TIER_CHAINS["answer"]) == 3
+    assert len(TIER_CHAINS["answer"]) > 1
     assert len(TIER_CHAINS["classify"]) == 1
+    assert len(TIER_CHAINS["answer"]) >= len(TIER_CHAINS["reasoning"])

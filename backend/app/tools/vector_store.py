@@ -1,7 +1,8 @@
 import os
 
 from app.core.cache import cache_get, cache_set, embedding_cache
-from app.core.config import DB_DIR, EMBEDDINGS_MODEL, MEMORY_COLLECTION_NAME, PDF_PATH
+from app.core.config import (DB_DIR, EMBEDDINGS_MODEL, MEMORY_COLLECTION_NAME,
+                             PDF_PATH, RETRIEVER_TOP_K)
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 
@@ -36,12 +37,13 @@ def get_embeddings():
 
 
 def create_new_vectorstore(embeddings, persist_directory):
-    from app.tools.document_loader import load_documents, split_documents
+    from app.tools.document_loader import (clean_documents, load_documents,
+                                           split_documents)
     if not os.path.exists(PDF_PATH):
         return Chroma(embedding_function=embeddings, persist_directory=persist_directory)
 
     docs = load_documents(PDF_PATH)
-    splits = split_documents(docs)
+    splits = clean_documents(split_documents(docs))
 
     os.makedirs(persist_directory, exist_ok=True)
     return Chroma.from_documents(
@@ -69,7 +71,7 @@ def setup_vector_store():
 
 def get_retriever():
     vectorstore = setup_vector_store()
-    return vectorstore.as_retriever(search_kwargs={"k": 3})
+    return vectorstore.as_retriever(search_kwargs={"k": RETRIEVER_TOP_K})
 
 
 def get_memory_store():

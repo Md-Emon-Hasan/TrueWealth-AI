@@ -70,7 +70,8 @@ def test_get_retriever():
 def test_create_new_vectorstore():
     with patch('app.tools.vector_store.Chroma') as mock_chroma:
         with patch('app.tools.document_loader.load_documents', return_value=["Doc"]):
-            with patch('app.tools.document_loader.split_documents', return_value=["Split"]):
+            with patch('app.tools.document_loader.split_documents', return_value=["Split"]), \
+                 patch('app.tools.document_loader.clean_documents', return_value=["Split"]):
                 with patch('os.makedirs'):
                     with patch('os.path.exists', return_value=True):
                         with patch('os.listdir', return_value=[]):

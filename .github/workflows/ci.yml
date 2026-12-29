@@ -25,6 +25,47 @@ jobs:
         cd backend
         pytest tests/
 
+  # Blocks the pull request when a quality metric drops below its floor.
+  #
+  # Only the offline evaluation tier runs here. It makes no network call, needs no API
+  # key and returns the same numbers every time, so a red build means the code changed.
+  # The live tier is deliberately excluded: it depends on a provider rate limit and on
+  # Yahoo Finance, and gating on those produces red builds that say nothing about the
+  # diff. Floors live in backend/evals/datasets/thresholds.json.
+  evaluation-gate:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+        cache-dependency-path: backend/requirements.txt
+    - name: Cache the embedding model
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/huggingface
+        key: hf-${{ runner.os }}-bge-small-en-v1.5
+    - name: Install dependencies
+      run: |
+        cd backend
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    - name: Run the offline evaluation gate
+      env:
+        # chromadb's telemetry client is noisy and irrelevant to the result
+        ANONYMIZED_TELEMETRY: "False"
+      run: |
+        cd backend
+        python -m evals.run_eval --tier offline --gate --tag "ci ${{ github.sha }}"
+    - name: Upload evaluation results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: evaluation-results
+        path: reports/evaluation_results.json
+
   frontend-test:
     runs-on: ubuntu-latest
     steps:

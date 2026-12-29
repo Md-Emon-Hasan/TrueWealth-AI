@@ -1,0 +1,40 @@
+{
+  "_method": [
+    "Each case stores a verbatim ANCHOR phrase from 'The Intelligent Investor', not a chunk id.",
+    "Gold = every chunk in the live Chroma index whose text contains that anchor, resolved at run time.",
+    "This survives a reindex, and it is checkable: anyone can grep the anchor in the PDF and see the same passages.",
+    "Questions were written AFTER reading the anchored passage, so each question is answerable from its gold chunks."
+  ],
+  "_slices": {
+    "pinpoint": "Anchor resolves to a small gold set. Recall@k is meaningful here.",
+    "conceptual": "Broad idea spread over many chunks. Recall@k is capped by k/|gold| and is NOT meaningful; HitRate and MRR are."
+  },
+  "cases": [
+    {"id": "rv01", "question": "How did Graham define the margin of safety in terms of earnings rate versus bond interest?", "anchor": "margin of safety is the difference", "slice": "pinpoint"},
+    {"id": "rv02", "question": "What is the function of the margin of safety when it comes to forecasting the future?", "anchor": "function of the margin of safety", "slice": "pinpoint"},
+    {"id": "rv03", "question": "What distinguishes a defensive investor from an enterprising investor?", "anchor": "The defensive (or passive) investor", "slice": "pinpoint"},
+    {"id": "rv04", "question": "Why does Graham require adequate size of the enterprise when selecting common stocks?", "anchor": "Adequate Size of the Enterprise", "slice": "pinpoint"},
+    {"id": "rv05", "question": "What dividend record does Graham require from a defensive investor's stock?", "anchor": "Uninterrupted payments for at least the past 20 years", "slice": "pinpoint"},
+    {"id": "rv06", "question": "What current ratio does Graham use as a test of financial condition?", "anchor": "two-to-one current ratio", "slice": "pinpoint"},
+    {"id": "rv07", "question": "What minimum earnings growth does Graham require over the past ten years?", "anchor": "A minimum increase of at least one-third in per-share earnings", "slice": "pinpoint"},
+    {"id": "rv08", "question": "What does Graham say about a moderate price to earnings ratio for the defensive investor?", "anchor": "Moderate price/earnings ratio", "slice": "pinpoint"},
+    {"id": "rv09", "question": "What limit does Graham place on the ratio of price to assets?", "anchor": "Moderate ratio of price to assets", "slice": "pinpoint"},
+    {"id": "rv10", "question": "What are the seven statistical requirements for inclusion in a defensive investor's portfolio?", "anchor": "seven statistical requirements", "slice": "pinpoint"},
+    {"id": "rv11", "question": "What is Graham's formal definition of an investment operation as opposed to speculation?", "anchor": "thorough analysis", "slice": "pinpoint"},
+    {"id": "rv12", "question": "What does Graham mean when he says investment is most intelligent when it is most businesslike?", "anchor": "Investment is most intelligent when it is most businesslike", "slice": "pinpoint"},
+    {"id": "rv13", "question": "What did Graham mean by the market being a voting machine in the short run and a weighing machine in the long run?", "anchor": "weighing machine", "slice": "pinpoint"},
+    {"id": "rv14", "question": "In value investing, how does paying less for a dollar of value change the relationship between risk and reward?", "anchor": "buy a dol", "slice": "pinpoint"},
+    {"id": "rv15", "question": "What problem did Graham identify with the call feature in corporate bond contracts?", "anchor": "call feature", "slice": "pinpoint"},
+    {"id": "rv16", "question": "What are formula investment plans?", "anchor": "Formula Plans", "slice": "pinpoint"},
+    {"id": "rv17", "question": "Do obvious prospects for physical growth in a business translate into profits for investors?", "anchor": "Obvious prospects for physical growth", "slice": "pinpoint"},
+    {"id": "rv18", "question": "What does Graham mean by a sufficiently strong financial condition?", "anchor": "sufficiently strong financial condition", "slice": "pinpoint"},
+    {"id": "rv19", "question": "How should an investor think about the bond component of a portfolio?", "anchor": "bond component", "slice": "pinpoint"},
+    {"id": "rv20", "question": "When should an investor consider tax-free bonds instead of taxable ones?", "anchor": "tax-free bonds", "slice": "conceptual"},
+    {"id": "rv21", "question": "Who is Mr. Market and what is the lesson of that parable?", "anchor": "Mr. Market", "slice": "conceptual"},
+    {"id": "rv22", "question": "What is dollar-cost averaging and does Graham endorse it?", "anchor": "dollar-cost averaging", "slice": "conceptual"},
+    {"id": "rv23", "question": "What is a net current asset stock and why did Graham like them?", "anchor": "net current asset", "slice": "conceptual"},
+    {"id": "rv24", "question": "What does intrinsic value mean in Graham's framework?", "anchor": "intrinsic value", "slice": "conceptual"},
+    {"id": "rv25", "question": "What does the book say about the efficient market idea?", "anchor": "efficient market", "slice": "conceptual"},
+    {"id": "rv26", "question": "How does inflation affect the purchasing power of a bond investor?", "anchor": "purchasing power", "slice": "conceptual"}
+  ]
+}

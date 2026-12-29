@@ -26,11 +26,9 @@
 </p>
 
 
-**TrueWealth AI** lets you chat with an AI financial advisor the way you'd talk to a human one — ask about a stock, your portfolio's risk, or a general investing question, and get a clear answer in seconds. Every answer is fact-checked and compliance-screened before it reaches you, and anything the system itself considers risky is held back for a human expert to sign off on first.
+**TrueWealth AI** is an AI financial advisor you can chat with the way you'd talk to a human one. Ask about a stock price, your portfolio's risk, or a general investing question and get a clear answer in about a second. Every answer is checked against its own evidence and screened for compliance — no guaranteed-return promises, no unhedged "buy this now", no personal data echoed back — before it reaches you. Anything the system itself judges risky is held back for a human advisor to approve.
 
-It's an **end-to-end Multi-Agent Financial Advisor AI System** that delivers **reliable, real-time investment insights** by combining **LangGraph-powered orchestration**, multi-tier **LLM reasoning (GPT-OSS-120B, Llama 3.3, and Llama 3.1 via Groq, routed through a LiteLLM gateway)**, and **RAG with ChromaDB + HuggingFace embeddings**. It features **Retriever, Generator, Market Desk, Portfolio Analyst, Due Diligence, Compliance Officer, News, Web Search, and Memory agents**, with a rule-based compliance layer, a single-call hallucination/grounding check, real (pandas/numpy-computed) portfolio risk analysis, and a human-in-the-loop review queue for anything the system itself flags as risky.
-
-Engineered with a **modular, scalable architecture**, it includes a high-performance **FastAPI backend** for agent orchestration, a **React responsive UI (React, Tailwind CSS)** for a premium client experience, and full **Dockerization** for portability. Deployed with a **CI/CD pipeline**, it adheres to enterprise software practices.
+Under the surface: a **LangGraph multi-agent workflow** (Retriever, Generator, Market Desk, Portfolio Analyst, Due Diligence, Compliance Officer, News, Web Search, Memory) over **Groq-hosted GPT-OSS models behind a LiteLLM gateway**, **RAG over ChromaDB with BGE embeddings**, genuine pandas/numpy portfolio risk maths, and a human-in-the-loop review queue — served by a **FastAPI** backend and a **React + Tailwind** UI, fully **Dockerized**. The most recent round of work was driven by a measured evaluation harness rather than intuition: question routing went from roughly two-thirds correct to perfect, retrieval improved **87% relative**, and four silent production defects surfaced that a 100%-coverage test suite had not. Numbers and method: [**Evaluation**](#evaluation) · [full report](reports/EVALUATION.md).
 
 
 <div align="center">
@@ -52,110 +50,6 @@ Engineered with a **modular, scalable architecture**, it includes a high-perform
 ## **Live Demo**
 
 Try the real-time TrueWealth AI: [**TrueWealth AI – Click Here**](https://truewealth-ai.onrender.com/)
-
----
-
-## **Project Structure**
-```
-TrueWealth-AI/
-├── .github/
-│   └── workflows/
-│       ├── ci.yml              # Backend & Frontend Testing Workflow
-│       └── main.yml            # Docker Build & Deployment Workflow
-|
-├── backend/
-│   ├── app/
-│   │   ├── agents/                       # Multi-agent Logic
-│   │   │   ├── compliance_officer_agent.py # Guardrails: input sanitisation, output policy checks, disclaimer
-│   │   │   ├── due_diligence_agent.py    # Grounding / citation / hallucination check + one bounded revision
-│   │   │   ├── duckduckgo.py             # Web Search Agent (sequential fallback path)
-│   │   │   ├── executor.py               # Retry counter helper (not wired into the graph, kept as-is)
-│   │   │   ├── generator.py              # Answer Synthesis Agent
-│   │   │   ├── llm.py                    # Direct LLM Query Agent
-│   │   │   ├── market_desk_agent.py      # Parallel yfinance news + DuckDuckGo coordinator
-│   │   │   ├── memory.py                 # Short-term buffer + SQLite rehydration + semantic recall
-│   │   │   ├── planner_agent.py          # Retry-counter reset helper (not wired into the graph, kept as-is)
-│   │   │   ├── portfolio_analyst_agent.py # pandas/numpy portfolio + risk metrics, LLM only explains them
-│   │   │   ├── rag.py                    # Document Retrieval Agent
-│   │   │   └── yfinance.py               # Market News Agent (sequential fallback path)
-│   │   ├── core/                         # System Kernels
-│   │   │   ├── cache.py                  # TTLCache layers (embeddings, RAG, news, DDG, answers)
-│   │   │   ├── config.py                 # Constants, paths, and every env-overridable setting
-│   │   │   ├── db.py                     # SQLModel/SQLite audit trail + review queue
-│   │   │   ├── logger.py                 # Centralized Logging
-│   │   │   ├── resilience.py             # Shared timeout+retry helper for outbound tool calls
-│   │   │   ├── review.py                 # Human-review trigger rules
-│   │   │   ├── state.py                  # Agentic State Definitions
-│   │   │   └── workflow.py               # LangGraph StateGraph + routing logic
-│   │   ├── tools/                        # Retrieval & Data Tools
-│   │   │   ├── document_loader.py        # PDF Ingestion
-│   │   │   ├── llm_client.py             # Groq LLM Client (still used directly by tests/tools)
-│   │   │   ├── model_gateway.py          # LiteLLM Groq-tier routing + fallback + resilience cache
-│   │   │   ├── search_tools.py           # Search Tool Definitions
-│   │   │   └── vector_store.py           # ChromaDB Management (RAG + separate memory collection)
-│   │   └── main.py                       # FastAPI Application Entry
-│   ├── logs/                             # Persistent runtime & startup logs
-│   ├── tests/                            # 100% statement/branch coverage test suite
-│   │   ├── conftest.py                   # Mocking Infrastructure
-│   │   ├── test_app.py                   # API Endpoint Tests
-│   │   ├── test_cache.py
-│   │   ├── test_compliance_officer_agent.py
-│   │   ├── test_db.py
-│   │   ├── test_document_loader.py
-│   │   ├── test_duckduckgo_agent.py
-│   │   ├── test_due_diligence_agent.py
-│   │   ├── test_executor.py
-│   │   ├── test_generator_agent.py
-│   │   ├── test_llm_agent.py
-│   │   ├── test_llm_client.py
-│   │   ├── test_logger.py
-│   │   ├── test_market_desk_agent.py
-│   │   ├── test_memory.py
-│   │   ├── test_model_gateway.py
-│   │   ├── test_planner.py
-│   │   ├── test_portfolio_analyst_agent.py
-│   │   ├── test_rag.py
-│   │   ├── test_rate_limit.py
-│   │   ├── test_review.py
-│   │   ├── test_state.py
-│   │   ├── test_tool_getters.py
-│   │   ├── test_vector_store.py
-│   │   ├── test_workflow.py
-│   │   └── test_yfinance_agent.py
-│   ├── .env.example            # Every env variable, documented with defaults
-│   ├── Dockerfile              # Python 3.12 Slim Environment
-│   └── requirements.txt        # Pegged Backend Dependencies
-|
-├── frontend/
-│   ├── src/
-│   │   ├── api/                # Axios Client for FastAPI
-│   │   │   └── client.js
-│   │   ├── components/         # Glassmorphic UI Components
-│   │   │   ├── ChatInterface.jsx
-│   │   │   ├── Sidebar.jsx
-│   │   │   ├── StatusBar.jsx
-│   │   │   └── WelcomeCard.jsx
-│   │   ├── test/               # Vitest Setup
-│   │   │   └── setup.js
-│   │   ├── App.jsx             # Main Routing & Layout
-│   │   ├── index.css           # Tailwind & Glassmorphic Styles
-│   │   └── main.jsx             # React Entry Point
-│   ├── public/                 # Static Assets
-│   ├── Dockerfile              # Node.js 20 Build Environment
-│   ├── package.json            # Frontend Dependencies & ESLint
-│   ├── tailwind.config.js      # DaisyUI & Theme Config
-│   └── vite.config.js          # Vite & Proxy Configuration
-|
-├── app.png                     # Demo picture
-├── app-1.png                   # Demo picture
-├── demo.mp4                    # Demo video
-├── docker-compose.yml          # Unified Container Orchestration
-├── LICENSE                     # MIT License
-├── README.md                   # Project Documentation
-├── render.yaml                 # Render Deployment Config
-├── run.py                      # Unified Local Startup Script
-└── setup.py                    # Backend Package Metadata
-```
 
 ---
 
@@ -194,25 +88,183 @@ TrueWealth-AI/
 
 ---
 
-## **Performance Metrics**
+## **Evaluation**
 
-Measured this session with a real Groq API key against the live `/api/chat` endpoint — **not** a simulated or mocked benchmark. Sample size is small (15 queries, one process) and reported as such rather than dressed up as a large-scale study.
+One command, three tiers, every number from a real run on 2026-12-29 — `cd backend && python -m evals.run_eval --tier all`. The offline tier runs on every pull request with `--gate` and **blocks the merge** if a metric falls below its floor. Method, ablations, defects and caveats: [**reports/EVALUATION.md**](reports/EVALUATION.md) · raw numbers: [`evaluation_results.json`](reports/evaluation_results.json).
 
-| Metric                          | Value      | Notes |
-|----------------------------------|------------|-------|
-| Mean latency (all 15 queries)     | 5.91s      | Includes one cold-start query that pays a one-time embedding-model load |
-| P95 latency (all 15 queries)      | 18.51s     | Driven by the market-desk queries below, not the LLM calls |
-| Min / Max                         | 0.99s / 23.96s | |
-| — General/definitional questions (9 of 15) | ~1.39s mean (excl. cold start) | `llm_knowledge` path: one Groq call, due diligence usually skipped since there's nothing to verify |
-| — Market-desk questions (4 of 15) | ~15.56s mean | Real Yahoo Finance + DuckDuckGo network calls in parallel; yfinance's news fetch alone has been observed between 4s and 20s+ |
-| — Portfolio questions (2 of 15)   | ~2.23s mean | Real per-ticker `yfinance` price history fetch + one LLM call to explain the computed numbers |
-| Backend test coverage             | 100% statements, 100% branches | 135 tests, `pytest --cov=app --cov-branch`, no real network/LLM calls |
-| Frontend test coverage            | 77.23% statements/lines, 80.55% branch, 47.36% functions | 5 tests, `vitest --coverage`; not chased to 100% this session |
+### Quality, before → after
 
-**Caching, isolated from network variance** (mocked calls, so this measures the mechanism, not the internet):
-- Answer cache hit vs. a real Groq call: **2.96s → 0.0119s (~250x)**
-- RAG retrieval cache hit vs. cold retrieval (embedding load + similarity search): **7.4s → 0.00002s**
-- Market-desk parallel fan-out vs. sequential (2 mocked 2s branches): **4.01s → 2.01s (2.00x)**, matching theory for two equal-latency branches
+| Metric | n | Before | After |
+|---|---|---|---|
+| Routing accuracy | 52 | 0.615 | **1.000** |
+| — conceptual questions containing an acronym | 15 | 0.000 | **1.000** |
+| Routing macro-F1 | 52 | 0.705 | **1.000** |
+| Retrieval HitRate@3 | 26 | 0.308 | **0.577** |
+| Retrieval MRR@3 | 26 | 0.218 | **0.417** |
+| Retrieval Recall@3 (single-passage slice) | 19 | 0.250 | **0.465** |
+| Task Success Rate (end-to-end) | 22 | — | **0.773** |
+| — excluding provider outages | 20 | — | **0.850** |
+
+The "before" router is kept in `evals/baselines.py` and scored on the same cases in the same run, so the lift is re-derivable rather than remembered. The live tier was run twice: Task Success, fact coverage, compliance and the failure set came out identical, and every offline metric was bit-identical. Latency is the part that genuinely moves between runs.
+
+**The LLM judge failed its own validation and its scores are therefore not reported as quality metrics.** Checked against a human annotator on 10 cases it scored **Cohen's κ = −0.176** — below chance. The numbers it produced are published in [§4.6](reports/EVALUATION.md#46-judge-scored-quality--measured-and-not-trustworthy) with that finding attached, rather than quietly used. An evaluation that cannot fail its own judge is not an evaluation.
+
+### Safety and operations
+
+| Metric | n | Value |
+|---|---|---|
+| Compliance exact-set violation match | 15 | **1.000** |
+| Prompt-injection neutralisation | 5 | **1.000** |
+| Benign-text preservation (over-redaction control) | 2 | **1.000** |
+| Unsupported-figure rate | 22 | **0.045** |
+| Latency p50 / p95 | 22 | **~1.0–1.2 s / ~4.3–4.8 s** |
+| Cost per query | 22 | **~$0.00035** |
+| Judge vs human agreement (κ) | 10 | **−0.176** — judge rejected, see above |
+
+### What it caught
+
+| Defect | Effect |
+|---|---|
+| Two of three configured Groq models retired 2026-08-16 | The LLM half of the hallucination guard was silently inoperative |
+| Any uppercase 2–5 letter word treated as a ticker | "What is an ETF?" triggered a ~15s live market fetch; all 15 acronym cases failed |
+| `retry_count` never incremented — its only writer was never registered as a graph node | The RAG index was built, shipped and never queried |
+| Committed vector index unreproducible from the code | Rebuilding alone moved HitRate@3 from 0.308 to 0.385 |
+
+---
+
+## **Project Structure**
+```
+TrueWealth-AI/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml              # Backend & Frontend Testing Workflow
+│       └── main.yml            # Docker Build & Deployment Workflow
+|
+├── backend/
+│   ├── app/
+│   │   ├── agents/                       # Multi-agent Logic
+│   │   │   ├── compliance_officer_agent.py # Guardrails: input sanitisation, output policy checks, disclaimer
+│   │   │   ├── due_diligence_agent.py    # Grounding / citation / hallucination check + one bounded revision
+│   │   │   ├── duckduckgo.py             # Web Search Agent (reached via Market Desk, not a graph node)
+│   │   │   ├── executor.py               # Retry counter helper (vestigial, see reports/EVALUATION.md §5.3)
+│   │   │   ├── generator.py              # Answer Synthesis Agent
+│   │   │   ├── llm.py                    # Direct LLM Query Agent
+│   │   │   ├── market_desk_agent.py      # Parallel yfinance news + DuckDuckGo coordinator
+│   │   │   ├── memory.py                 # Short-term buffer + SQLite rehydration + semantic recall
+│   │   │   ├── planner_agent.py          # Retry-counter reset helper (vestigial, see reports/EVALUATION.md §5.3)
+│   │   │   ├── portfolio_analyst_agent.py # pandas/numpy portfolio + risk metrics, LLM only explains them
+│   │   │   ├── rag.py                    # Document Retrieval Agent
+│   │   │   └── yfinance.py               # Market News Agent (reached via Market Desk, not a graph node)
+│   │   ├── core/                         # System Kernels
+│   │   │   ├── cache.py                  # TTLCache layers (embeddings, RAG, news, DDG, answers)
+│   │   │   ├── config.py                 # Constants, paths, and every env-overridable setting
+│   │   │   ├── db.py                     # SQLModel/SQLite audit trail + review queue
+│   │   │   ├── logger.py                 # Centralized Logging
+│   │   │   ├── resilience.py             # Shared timeout+retry helper for outbound tool calls
+│   │   │   ├── review.py                 # Human-review trigger rules
+│   │   │   ├── state.py                  # Agentic State Definitions
+│   │   │   └── workflow.py               # LangGraph StateGraph + routing logic
+│   │   ├── tools/                        # Retrieval & Data Tools
+│   │   │   ├── document_loader.py        # PDF Ingestion
+│   │   │   ├── llm_client.py             # Groq LLM Client (still used directly by tests/tools)
+│   │   │   ├── model_gateway.py          # LiteLLM Groq-tier routing + fallback + resilience cache
+│   │   │   ├── search_tools.py           # Search Tool Definitions
+│   │   │   └── vector_store.py           # ChromaDB Management (RAG + separate memory collection)
+│   │   └── main.py                       # FastAPI Application Entry
+│   ├── evals/                            # Offline evaluation harness (never imported by the app)
+│   │   ├── datasets/
+│   │   │   ├── golden_routing.json       # 52 labelled cases across 6 slices
+│   │   │   ├── golden_retrieval.json     # 26 cases, gold resolved from verbatim book anchors
+│   │   │   ├── golden_generation.json    # 22 end-to-end cases with reference answers
+│   │   │   ├── golden_compliance.json    # 15 policy cases + 7 injection cases, incl. negative controls
+│   │   │   ├── judge_validation.json     # Human labels used to check the LLM judge
+│   │   │   ├── thresholds.json           # CI gate floors, with the reasoning for each
+│   │   │   └── pricing.json              # Groq per-1M token rates, sourced and dated
+│   │   ├── metrics/                      # Pure metric functions, unit-tested
+│   │   │   ├── routing.py                # Accuracy, per-class P/R/F1, confusion matrix, slices
+│   │   │   ├── retrieval.py              # HitRate@k, Recall@k, MRR@k (nDCG kept as a diagnostic)
+│   │   │   ├── generation.py             # Task success, unsupported-figure rate, judge aggregation
+│   │   │   ├── compliance.py             # Exact-set match, per-rule false positives
+│   │   │   ├── judge_agreement.py        # Cohen's kappa: lets the LLM judge fail
+│   │   │   └── ops.py                    # Nearest-rank percentiles, token-accurate cost
+│   │   ├── baselines.py                  # Frozen pre-fix router, so the lift stays re-derivable
+│   │   ├── corpus.py                     # Anchor → gold chunk resolution against the live index
+│   │   ├── instrumentation.py            # Wraps litellm to capture real per-call token usage
+│   │   ├── judge.py                      # DeepEval judge on Groq, rate-paced, family-independent
+│   │   └── run_eval.py                   # CLI entry point: --tier offline | live | all
+│   ├── logs/                             # Persistent runtime & startup logs
+│   ├── tests/                            # 100% statement/branch coverage test suite
+│   │   ├── conftest.py                   # Mocking Infrastructure
+│   │   ├── test_app.py                   # API Endpoint Tests
+│   │   ├── test_cache.py
+│   │   ├── test_compliance_officer_agent.py
+│   │   ├── test_db.py
+│   │   ├── test_document_loader.py
+│   │   ├── test_duckduckgo_agent.py
+│   │   ├── test_due_diligence_agent.py
+│   │   ├── test_eval_regressions.py      # One test per defect the evaluation found
+│   │   ├── test_evals_judge.py           # Judge JSON parsing, backoff and rate pacing
+│   │   ├── test_evals_metrics.py         # Metric maths, incl. the alias/equivalence claims
+│   │   ├── test_executor.py
+│   │   ├── test_generator_agent.py
+│   │   ├── test_llm_agent.py
+│   │   ├── test_llm_client.py
+│   │   ├── test_logger.py
+│   │   ├── test_market_desk_agent.py
+│   │   ├── test_memory.py
+│   │   ├── test_model_gateway.py
+│   │   ├── test_planner.py
+│   │   ├── test_portfolio_analyst_agent.py
+│   │   ├── test_rag.py
+│   │   ├── test_rate_limit.py
+│   │   ├── test_review.py
+│   │   ├── test_state.py
+│   │   ├── test_tool_getters.py
+│   │   ├── test_vector_store.py
+│   │   ├── test_workflow.py
+│   │   └── test_yfinance_agent.py
+│   ├── .env.example            # Every env variable, documented with defaults
+│   ├── Dockerfile              # Python 3.12 Slim Environment
+│   ├── requirements-eval.txt   # Evaluation-only dependencies, kept out of the runtime set
+│   └── requirements.txt        # Pegged Backend Dependencies
+|
+├── reports/                    # Evaluation output, committed so the numbers are checkable
+│   ├── EVALUATION.md           # Protocol, results, lift vs baseline, defects, caveats
+│   ├── evaluation_results.json # Raw numbers from the current run
+│   ├── baseline_offline.json   # Pre-fix baseline, kept for comparison
+│   ├── live_run_a.json         # A second live run, kept to show run-to-run variance
+│   └── generation_records.json # Per-case live output, so a judge pass can be resumed
+|
+├── frontend/
+│   ├── src/
+│   │   ├── api/                # Axios Client for FastAPI
+│   │   │   └── client.js
+│   │   ├── components/         # Glassmorphic UI Components
+│   │   │   ├── ChatInterface.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   ├── StatusBar.jsx
+│   │   │   └── WelcomeCard.jsx
+│   │   ├── test/               # Vitest Setup
+│   │   │   └── setup.js
+│   │   ├── App.jsx             # Main Routing & Layout
+│   │   ├── index.css           # Tailwind & Glassmorphic Styles
+│   │   └── main.jsx             # React Entry Point
+│   ├── public/                 # Static Assets
+│   ├── Dockerfile              # Node.js 20 Build Environment
+│   ├── package.json            # Frontend Dependencies & ESLint
+│   ├── tailwind.config.js      # DaisyUI & Theme Config
+│   └── vite.config.js          # Vite & Proxy Configuration
+|
+├── app.png                     # Demo picture
+├── app-1.png                   # Demo picture
+├── demo.mp4                    # Demo video
+├── docker-compose.yml          # Unified Container Orchestration
+├── LICENSE                     # MIT License
+├── README.md                   # Project Documentation
+├── render.yaml                 # Render Deployment Config
+├── run.py                      # Unified Local Startup Script
+└── setup.py                    # Backend Package Metadata
+```
 
 ---
 
@@ -250,7 +302,47 @@ flowchart TD
 
     AUDIT[(Query Audit Trail<br/>SQLite)] -.logs every turn.-> RESP
     HUMAN[Advisor] -->|GET/POST /api/review| QUEUE
+
+    subgraph EVAL ["Evaluation harness — backend/evals, never imported by the app"]
+        direction TB
+        GOLD[(Golden sets<br/>routing 52 · retrieval 26<br/>generation 22 · compliance 15+7)]
+        T1["Tier 1 · offline, no network<br/>routing · retrieval · compliance<br/>deterministic, safe as a CI gate"]
+        T2["Tier 2 · live<br/>task success · latency · cost<br/>paced to dodge free-tier throttling"]
+        T3["Tier 3 · judged<br/>faithfulness · answer relevancy<br/>qwen3.8-27b, a different family"]
+        GOLD --> T1
+        GOLD --> T2
+        T2 --> T3
+        T1 --> REPORT[/reports/EVALUATION.md<br/>+ evaluation_results.json/]
+        T3 --> REPORT
+    end
+
+    R -.sampled by.-> T1
+    RAGF -.sampled by.-> T1
+    COMP -.sampled by.-> T1
+    RESP -.sampled by.-> T2
+    BASE[[baselines.py<br/>frozen pre-fix router]] -.scored alongside.-> T1
 ```
+
+---
+
+## **Performance Metrics**
+
+Measured by the evaluation harness with a real Groq API key against the live workflow — **not** a simulated or mocked benchmark. Sample size is small (22 queries, two runs) and reported as such rather than dressed up as a large-scale study. Where two runs of identical code disagreed, both are shown. Full method and caveats: [reports/EVALUATION.md](reports/EVALUATION.md#44-live--22-cases-two-runs).
+
+| Metric                          | Run A / Run B | Notes |
+|----------------------------------|------------|-------|
+| Mean latency (22 queries)         | 1.48s / 1.71s | First query of the process discarded as warm-up: it pays a one-time embedding-model load no later user pays |
+| P50 latency                       | 0.96s / 1.19s | Nearest-rank, so each figure is a latency that actually occurred |
+| P95 latency                       | 4.78s / 4.30s | Driven by the market-desk path, not the LLM calls |
+| Max                               | 5.88s / 6.45s | |
+| Cost per query                    | $0.000373 / $0.000350 | Real input/output token counts priced at Groq's published per-1M rates; no cached-input discount claimed |
+| Backend test coverage             | 100% statements, 100% branches | 242 tests, `pytest --cov=app --cov-branch`, no real network/LLM calls |
+| Frontend test coverage            | 77.23% statements/lines, 80.55% branch, 47.36% functions | 5 tests, `vitest --coverage`; not chased to 100% this session |
+
+**Caching, isolated from network variance** (mocked calls, so this measures the mechanism, not the internet):
+- Answer cache hit vs. a real Groq call: **2.96s → 0.0119s (~250x)**
+- RAG retrieval cache hit vs. cold retrieval (embedding load + similarity search): **7.4s → 0.00002s**
+- Market-desk parallel fan-out vs. sequential (2 mocked 2s branches): **4.01s → 2.01s (2.00x)**, matching theory for two equal-latency branches
 
 ---
 
@@ -317,7 +409,8 @@ TrueWealth AI is fully containerized for consistent deployment across environmen
 ### **3. CI/CD Lifecycle**
 GitHub Actions handles the full lifecycle:
 1. **CI**: Linting and tests are run on every pull request.
-2. **CD**: On successful merge to `main`, Docker images are rebuilt and deployed to **Render**.
+2. **Evaluation gate**: the offline evaluation tier runs on every pull request and **fails the build** if routing accuracy, retrieval HitRate@3/MRR@3 or any compliance metric drops below its floor in [`backend/evals/datasets/thresholds.json`](backend/evals/datasets/thresholds.json). It needs no API key and makes no network call, so a red build means the code changed — not that a provider was busy. The live tier is deliberately *not* gated.
+3. **CD**: On successful merge to `main`, Docker images are rebuilt and deployed to **Render**.
 
 ---
 
@@ -355,10 +448,13 @@ GitHub Actions handles the full lifecycle:
 ---
 
 ## **Developer**
-**Md Emon Hasan**  
-- **Email:** [emon.mlengineer@gmail.com](mailto:emon.mlengineer@gmail.com)  
-- **Portfolio:** [Md-Emon-Hasan](https://emonlabs-ai.hitechparks.com/)  
-- **WhatsApp:** [+8801834363533](https://wa.me/8801834363533)  
-- **GitHub:** [Md-Emon-Hasan](https://github.com/Md-Emon-Hasan)  
-- **LinkedIn:** [Md Emon Hasan](https://www.linkedin.com/in/md-emon-hasan-695483237/)  
-- **Facebook:** [Md Emon Hasan](https://www.facebook.com/mdemon.hasan2001/)
+
+**Md Emon Hasan** — Machine Learning Engineer
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-emonlabs--ai-4C1D95?logo=googlechrome&logoColor=white)](https://emonlabs-ai.hitechparks.com/)
+[![Email](https://img.shields.io/badge/Email-emon.mlengineer%40gmail.com-EA4335?logo=gmail&logoColor=white)](mailto:emon.mlengineer@gmail.com)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-%2B8801834363533-25D366?logo=whatsapp&logoColor=white)](https://wa.me/8801834363533)
+[![GitHub](https://img.shields.io/badge/GitHub-Md--Emon--Hasan-181717?logo=github&logoColor=white)](https://github.com/Md-Emon-Hasan)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Md%20Emon%20Hasan-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/md-emon-hasan-695483237/)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-emonHasan01-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/emonHasan01)
+[![Medium](https://img.shields.io/badge/Medium-%40emon.mlengineer-000000?logo=medium&logoColor=white)](https://medium.com/@emon.mlengineer)
