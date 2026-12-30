@@ -1,18 +1,12 @@
-"""Retrieval metrics at the retriever's configured k.
+"""HitRate@k, Recall@k and MRR@k at the retriever's configured k.
 
-Reported: HitRate@k, Recall@k, MRR@k.
+nDCG@k is computed but kept out of the headline table. With binary relevance and the
+gold passage at 1-indexed rank r, reciprocal rank is 1/r and nDCG is 1/log2(1+r). Both
+decrease strictly in r, so they order any two retrievals the same way on a query and
+their means differ only by that transform. A test pins the per-query equivalence.
 
-Deliberately NOT reported as a headline column: nDCG@k. It is implemented here and
-kept in the JSON artifact as a diagnostic, because on this dataset it carries no
-per-query information that MRR does not. With binary relevance and the gold passage at
-1-indexed rank r, reciprocal rank is 1/r and nDCG is 1/log2(1+r); both are strictly
-decreasing in r, so they order any two retrievals identically on a single query. Their
-aggregate means differ only by that fixed transform. ``test_evals_retrieval.py`` pins
-the per-query equivalence so this claim cannot silently rot.
-
-HitRate@k and Recall@k coincide only where a case has exactly one gold chunk. This
-corpus chunks a whole book, so broad concepts legitimately span many chunks and the two
-numbers separate. They are therefore reported as two columns, not aliased.
+HitRate@k and Recall@k are not aliases: they coincide only when a case has one gold
+chunk, and this corpus chunks a whole book, so broad concepts span several.
 """
 
 import math

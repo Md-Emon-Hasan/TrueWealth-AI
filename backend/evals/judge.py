@@ -1,17 +1,15 @@
 """A DeepEval judge backed by Groq.
 
-Why a custom model at all: DeepEval defaults to OpenAI, and this project has only a
-Groq key. Wiring Groq in keeps the eval reproducible for anyone who can already run the
-app, with no second vendor account.
+DeepEval defaults to OpenAI and this project has only a Groq key, so the judge is wired
+to Groq to keep the eval runnable for anyone who can already run the app.
 
-Why qwen3.8-27b specifically: the application answers with openai/gpt-oss-120b. Judging
-gpt-oss output with gpt-oss invites self-preference bias, where a model rates its own
-family's phrasing higher. qwen is the only other family this key can reach, so it is the
-only available way to make the judge family-independent. It is a Groq Preview model,
-which is fine for an offline judge and not fine for the serving path - see config.py.
+qwen3.8-27b because the application answers with openai/gpt-oss-120b, and judging
+gpt-oss output with gpt-oss invites self-preference bias. qwen is the only other family
+this key reaches. It is a Groq Preview model, which is acceptable for an offline judge
+and not for the serving path - see config.py.
 
-Judge cost is tracked separately from application cost. Eval overhead is not what a
-user's query costs, and folding the two together would overstate the product's cost.
+Judge tokens are tracked separately from application cost; folding them together would
+overstate what a query costs.
 """
 
 import contextlib
@@ -63,7 +61,7 @@ def _extract_json(text):
     """First balanced JSON object in the text.
 
     Judge models wrap JSON in prose or fences often enough that a bare json.loads is a
-    reliable source of spurious failures, and a failed parse silently becomes a zero.
+    reliable source of spurious failures, and a failed parse becomes a zero.
     """
     cleaned = _strip_fence(text)
     with contextlib.suppress(ValueError, TypeError):
@@ -88,10 +86,9 @@ def _extract_json(text):
 # Groq phrases its hint as "try again in 7.2s" or "try again in 14m24s".
 _RETRY_HINT = re.compile(r"try again in (?:(\d+)m)?([\d.]+)s", re.I)
 
-# Reactive backoff alone is not enough. DeepEval issues several calls per test case and
-# the free tier allows 10 per minute, so a run that only retries after being refused
-# spends most of its life being refused. The judge therefore paces itself below the
-# limit and keeps the backoff for the longer windows the server occasionally imposes.
+# Reactive backoff is not enough: DeepEval issues several calls per case against a
+# 10/min limit, so a run that only retries after refusal spends most of its time being
+# refused. Pace below the limit and keep backoff for the longer windows Groq imposes.
 MIN_SECONDS_BETWEEN_CALLS = float(os.getenv("EVAL_JUDGE_MIN_INTERVAL", 6.5))
 MAX_BACKOFF_SECONDS = float(os.getenv("EVAL_JUDGE_MAX_BACKOFF", 150.0))
 
@@ -150,8 +147,8 @@ def _complete(prompt, schema=None, temperature=0.0, retries=6):
 
 
 class GroqJudge:
-    """DeepEval-compatible judge. Subclasses DeepEvalBaseLLM lazily so that importing
-    this module does not hard-require deepeval for the deterministic eval tiers."""
+    """DeepEval-compatible judge. Subclasses DeepEvalBaseLLM lazily so importing this
+    module does not require deepeval for the deterministic tiers."""
 
     def __init__(self, model_name=None):
         self.model_name = model_name or JUDGE_MODEL

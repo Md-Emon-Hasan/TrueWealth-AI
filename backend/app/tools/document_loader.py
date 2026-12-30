@@ -5,9 +5,9 @@ from app.core.config import (CHUNK_OVERLAP, CHUNK_SIZE, MAX_CHUNK_DIGIT_RATIO,
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-# The source PDF carries a per-page watermark. It appeared in 641 of the 1087 chunks in
-# the original index, and some chunks were nothing but the watermark, so it was both
-# diluting real passages and occupying retrieval slots on its own.
+# The source PDF carries a per-page watermark: 641 of the original index's 1087 chunks
+# contained it and some were nothing else, so it both diluted real passages and took
+# retrieval slots of its own.
 _WATERMARK = re.compile(r"\s*www\.fx1618\.com\s*", re.I)
 _RUNS_OF_SPACE = re.compile(r"[ \t]+")
 

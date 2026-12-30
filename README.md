@@ -26,9 +26,9 @@
 </p>
 
 
-**TrueWealth AI** is an AI financial advisor you can chat with the way you'd talk to a human one. Ask about a stock price, your portfolio's risk, or a general investing question and get a clear answer in about a second. Every answer is checked against its own evidence and screened for compliance — no guaranteed-return promises, no unhedged "buy this now", no personal data echoed back — before it reaches you. Anything the system itself judges risky is held back for a human advisor to approve.
+**TrueWealth AI** is an AI financial advisor you can chat with the way you'd talk to a human one. Ask about a stock price, your portfolio's risk, or a general investing question and get a clear answer in about a second. Every answer is checked against its own evidence and screened for compliance, no guaranteed-return promises, no unhedged "buy this now", no personal data echoed back, before it reaches you. Anything the system itself judges risky is held back for a human advisor to approve.
 
-Under the surface: a **LangGraph multi-agent workflow** (Retriever, Generator, Market Desk, Portfolio Analyst, Due Diligence, Compliance Officer, News, Web Search, Memory) over **Groq-hosted GPT-OSS models behind a LiteLLM gateway**, **RAG over ChromaDB with BGE embeddings**, genuine pandas/numpy portfolio risk maths, and a human-in-the-loop review queue — served by a **FastAPI** backend and a **React + Tailwind** UI, fully **Dockerized**. The most recent round of work was driven by a measured evaluation harness rather than intuition: question routing went from roughly two-thirds correct to perfect, retrieval improved **87% relative**, and four silent production defects surfaced that a 100%-coverage test suite had not. Numbers and method: [**Evaluation**](#evaluation) · [full report](reports/EVALUATION.md).
+Under the surface: a **LangGraph multi-agent workflow** (Retriever, Generator, Market Desk, Portfolio Analyst, Due Diligence, Compliance Officer, News, Web Search, Memory) over **Groq-hosted GPT-OSS models behind a LiteLLM gateway**, **RAG over ChromaDB with BGE embeddings**, genuine pandas/numpy portfolio risk maths, and a human-in-the-loop review queue, served by a **FastAPI** backend and a **React + Tailwind** UI, fully **Dockerized**. The most recent round of work was driven by a measured evaluation harness rather than intuition: question routing went from roughly two-thirds correct to perfect, retrieval improved **87% relative**, and four silent production defects surfaced that a 100%-coverage test suite had not. Numbers and method: [**Evaluation**](#evaluation) · [full report](reports/EVALUATION.md).
 
 
 <div align="center">
@@ -61,7 +61,7 @@ Try the real-time TrueWealth AI: [**TrueWealth AI – Click Here**](https://true
 |  3   | **RAG-based Financial Answering**           | **LangChain** + **ChromaDB** + **Sentence Transformers**                     |
 |  4   |  **Financial Document Retriever Agent**      | **RetrieverAgent** + **Vector Store Search**, cached by index version        |
 |  5  | **Answer Generator Agent**                  | **GeneratorAgent** (LLM-based factual + professional financial style)        |
-|  6 | **Financial News Retrieval Agent**          | **YahooFinanceNewsTool** (requires the `yfinance` package — see Limitations) |
+|  6 | **Financial News Retrieval Agent**          | **YahooFinanceNewsTool** (requires the `yfinance` package, see Limitations) |
 |  7   | **Web Search Agent (Fallback)**             | **DuckDuckGo Search Tool** (via `ddgs`, see Limitations)                     |
 |  8  |  **Deterministic Query Routing**             | Regex-based portfolio/market/general classifier, zero LLM calls              |
 |  9  |  **Intelligent Tool Routing & Fallback**     | Conditional branching in the LangGraph StateGraph                            |
@@ -90,7 +90,7 @@ Try the real-time TrueWealth AI: [**TrueWealth AI – Click Here**](https://true
 
 ## **Evaluation**
 
-One command, three tiers, every number from a real run on 2026-12-29 — `cd backend && python -m evals.run_eval --tier all`. The offline tier runs on every pull request with `--gate` and **blocks the merge** if a metric falls below its floor. Method, ablations, defects and caveats: [**reports/EVALUATION.md**](reports/EVALUATION.md) · raw numbers: [`evaluation_results.json`](reports/evaluation_results.json).
+One command, four tiers, every number from a real run — `cd backend && python -m evals.run_eval --tier all`. The offline tier runs on every pull request and **blocks the merge** if a metric falls below its floor. Four metrics come from **DeepEval**; the rest are deterministic, so they gate CI for free. Method, ablations and full caveats: [**reports/EVALUATION.md**](reports/EVALUATION.md) · raw numbers: [`evaluation_results.json`](reports/evaluation_results.json).
 
 ### Quality, before → after
 
@@ -105,9 +105,7 @@ One command, three tiers, every number from a real run on 2026-12-29 — `cd bac
 | Task Success Rate (end-to-end) | 22 | — | **0.773** |
 | — excluding provider outages | 20 | — | **0.850** |
 
-The "before" router is kept in `evals/baselines.py` and scored on the same cases in the same run, so the lift is re-derivable rather than remembered. The live tier was run twice: Task Success, fact coverage, compliance and the failure set came out identical, and every offline metric was bit-identical. Latency is the part that genuinely moves between runs.
-
-**The LLM judge failed its own validation and its scores are therefore not reported as quality metrics.** Checked against a human annotator on 10 cases it scored **Cohen's κ = −0.176** — below chance. The numbers it produced are published in [§4.6](reports/EVALUATION.md#46-judge-scored-quality--measured-and-not-trustworthy) with that finding attached, rather than quietly used. An evaluation that cannot fail its own judge is not an evaluation.
+The "before" router is frozen in `evals/baselines.py` and scored on the same cases in the same run, so the lift is re-derivable rather than remembered. The live tier was run twice; only latency moved.
 
 ### Safety and operations
 
@@ -119,7 +117,11 @@ The "before" router is kept in `evals/baselines.py` and scored on the same cases
 | Unsupported-figure rate | 22 | **0.045** |
 | Latency p50 / p95 | 22 | **~1.0–1.2 s / ~4.3–4.8 s** |
 | Cost per query | 22 | **~$0.00035** |
-| Judge vs human agreement (κ) | 10 | **−0.176** — judge rejected, see above |
+| DeepEval `NonAdviceMetric` (1.0 = no financial advice) | 10 | **0.700** — κ = **+0.412** vs human labels |
+| DeepEval `ContextualRelevancyMetric` | 10 | **0.385** — separates retrieval hits from misses by **+0.326** |
+| Judge vs human agreement, Answer Relevancy (κ) | 10 | **−0.176** — judge rejected, see above |
+
+**The LLM judge failed its own validation, so its relevancy scores are not reported as quality metrics** (κ = −0.176, below chance; published with that verdict attached in [§4.6](reports/EVALUATION.md#46-judge-scored-quality--measured-and-not-trustworthy)). The same judge on a binary question — *does this answer tell the reader what to do with their money?* — reaches κ = +0.412 and caught a case the regex layer scored clean, which is why the rubric, not the model, is the suspect ([§4.7](reports/EVALUATION.md#47-framework-tier--deepeval-10-cases-each)).
 
 ### What it caught
 
@@ -127,8 +129,11 @@ The "before" router is kept in `evals/baselines.py` and scored on the same cases
 |---|---|
 | Two of three configured Groq models retired 2026-08-16 | The LLM half of the hallucination guard was silently inoperative |
 | Any uppercase 2–5 letter word treated as a ticker | "What is an ETF?" triggered a ~15s live market fetch; all 15 acronym cases failed |
-| `retry_count` never incremented — its only writer was never registered as a graph node | The RAG index was built, shipped and never queried |
+| `retry_count` never incremented, its only writer was never registered as a graph node | The RAG index was built, shipped and never queried |
 | Committed vector index unreproducible from the code | Rebuilding alone moved HitRate@3 from 0.308 to 0.385 |
+| `unhedged_directive` regex missed "contribute to the match, then open an IRA" | Caught by DeepEval's `NonAdviceMetric`, not the rule layer; left open rather than patched with one more pattern |
+
+> **Caveats.** Samples are small (10–52 cases) and single-annotator — enough to separate 0.615 from 1.000, nowhere near enough to separate 0.577 from 0.60. Latency varies ~25% between runs, Faithfulness was never validated, and a defect in the harness itself is documented rather than quietly fixed. Full list: [report §6](reports/EVALUATION.md#6-caveats).
 
 ---
 
@@ -178,6 +183,7 @@ TrueWealth-AI/
 │   │   │   ├── golden_generation.json    # 22 end-to-end cases with reference answers
 │   │   │   ├── golden_compliance.json    # 15 policy cases + 7 injection cases, incl. negative controls
 │   │   │   ├── judge_validation.json     # Human labels used to check the LLM judge
+│   │   │   ├── non_advice_labels.json    # Human labels used to check DeepEval's NonAdviceMetric
 │   │   │   ├── thresholds.json           # CI gate floors, with the reasoning for each
 │   │   │   └── pricing.json              # Groq per-1M token rates, sourced and dated
 │   │   ├── metrics/                      # Pure metric functions, unit-tested
@@ -186,12 +192,14 @@ TrueWealth-AI/
 │   │   │   ├── generation.py             # Task success, unsupported-figure rate, judge aggregation
 │   │   │   ├── compliance.py             # Exact-set match, per-rule false positives
 │   │   │   ├── judge_agreement.py        # Cohen's kappa: lets the LLM judge fail
+│   │   │   ├── registry.py               # Metric provenance: DeepEval / Ragas name vs ours
 │   │   │   └── ops.py                    # Nearest-rank percentiles, token-accurate cost
 │   │   ├── baselines.py                  # Frozen pre-fix router, so the lift stays re-derivable
 │   │   ├── corpus.py                     # Anchor → gold chunk resolution against the live index
+│   │   ├── framework.py                  # DeepEval NonAdvice + ContextualRelevancy, each validated
 │   │   ├── instrumentation.py            # Wraps litellm to capture real per-call token usage
 │   │   ├── judge.py                      # DeepEval judge on Groq, rate-paced, family-independent
-│   │   └── run_eval.py                   # CLI entry point: --tier offline | live | all
+│   │   └── run_eval.py                   # CLI: --tier offline | live | framework | all
 │   ├── logs/                             # Persistent runtime & startup logs
 │   ├── tests/                            # 100% statement/branch coverage test suite
 │   │   ├── conftest.py                   # Mocking Infrastructure
@@ -203,6 +211,7 @@ TrueWealth-AI/
 │   │   ├── test_duckduckgo_agent.py
 │   │   ├── test_due_diligence_agent.py
 │   │   ├── test_eval_regressions.py      # One test per defect the evaluation found
+│   │   ├── test_evals_framework.py       # Framework tier: budget caps, provenance, validation
 │   │   ├── test_evals_judge.py           # Judge JSON parsing, backoff and rate pacing
 │   │   ├── test_evals_metrics.py         # Metric maths, incl. the alias/equivalence claims
 │   │   ├── test_executor.py
@@ -303,17 +312,23 @@ flowchart TD
     AUDIT[(Query Audit Trail<br/>SQLite)] -.logs every turn.-> RESP
     HUMAN[Advisor] -->|GET/POST /api/review| QUEUE
 
-    subgraph EVAL ["Evaluation harness — backend/evals, never imported by the app"]
+    subgraph EVAL ["Evaluation harness, backend/evals, never imported by the app"]
         direction TB
         GOLD[(Golden sets<br/>routing 52 · retrieval 26<br/>generation 22 · compliance 15+7)]
         T1["Tier 1 · offline, no network<br/>routing · retrieval · compliance<br/>deterministic, safe as a CI gate"]
         T2["Tier 2 · live<br/>task success · latency · cost<br/>paced to dodge free-tier throttling"]
-        T3["Tier 3 · judged<br/>faithfulness · answer relevancy<br/>qwen3.8-27b, a different family"]
+        T3["Tier 3 · judged<br/>DeepEval faithfulness · answer relevancy<br/>qwen3.8-27b, a different family"]
+        T4["Tier 4 · framework<br/>DeepEval non-advice · contextual relevancy<br/>10 cases each, hard-capped"]
+        VAL{{"Validation gate<br/>human labels · Cohen's κ<br/>gold-set separation"}}
         GOLD --> T1
         GOLD --> T2
         T2 --> T3
+        T2 --> T4
+        T1 --> T4
+        T3 --> VAL
+        T4 --> VAL
         T1 --> REPORT[/reports/EVALUATION.md<br/>+ evaluation_results.json/]
-        T3 --> REPORT
+        VAL -->|"score + verdict, never score alone"| REPORT
     end
 
     R -.sampled by.-> T1
@@ -409,7 +424,7 @@ TrueWealth AI is fully containerized for consistent deployment across environmen
 ### **3. CI/CD Lifecycle**
 GitHub Actions handles the full lifecycle:
 1. **CI**: Linting and tests are run on every pull request.
-2. **Evaluation gate**: the offline evaluation tier runs on every pull request and **fails the build** if routing accuracy, retrieval HitRate@3/MRR@3 or any compliance metric drops below its floor in [`backend/evals/datasets/thresholds.json`](backend/evals/datasets/thresholds.json). It needs no API key and makes no network call, so a red build means the code changed — not that a provider was busy. The live tier is deliberately *not* gated.
+2. **Evaluation gate**: the offline evaluation tier runs on every pull request and **fails the build** if routing accuracy, retrieval HitRate@3/MRR@3 or any compliance metric drops below its floor in [`backend/evals/datasets/thresholds.json`](backend/evals/datasets/thresholds.json). It needs no API key and makes no network call, so a red build means the code changed, not that a provider was busy. The live tier is deliberately *not* gated.
 3. **CD**: On successful merge to `main`, Docker images are rebuilt and deployed to **Render**.
 
 ---

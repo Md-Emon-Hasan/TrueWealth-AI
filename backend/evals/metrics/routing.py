@@ -1,10 +1,9 @@
 """Routing accuracy, per-class P/R/F1, confusion matrix, per-slice breakdown.
 
-In this architecture the router IS the tool selector: ``route_intent`` picks the agent
-with regexes, there is no LLM function call to score. So routing accuracy and what the
-agent-eval literature calls Tool-Call Accuracy are the same number here, not two.
-``tool_call_accuracy`` below is an explicit alias, pinned by a test, so the report can
-use the industry term without implying a second independent measurement.
+The router is the tool selector here: ``route_intent`` picks the agent with regexes and
+there is no LLM function call to score, so routing accuracy and Tool-Call Accuracy are
+one number. ``tool_call_accuracy`` is an alias, pinned by a test, so the report can use
+the common term without implying a second measurement.
 """
 
 CLASSES = ("query_llm", "market_desk_agent", "portfolio_analyst_agent")

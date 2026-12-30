@@ -11,8 +11,8 @@ from app.agents.rag import retrieve_docs
 from app.core.state import AgentState
 from langgraph.graph import END, StateGraph
 
-# Routing is regex, not an LLM call: it costs nothing, is deterministic, and is therefore
-# measurable without a judge. reports/EVALUATION.md scores it on 52 labelled cases.
+# Routing is regex, not an LLM call: free, deterministic, and measurable without a
+# judge. Scored on 52 labelled cases in reports/EVALUATION.md.
 _PORTFOLIO_PATTERN = re.compile(
     r"\bmy (portfolio|holdings|allocation)\b|\bi (own|hold)\b|\bshares of\b|\brisk exposure\b|\brebalance\b", re.I
 )
@@ -21,20 +21,17 @@ _MARKET_KEYWORDS = re.compile(
 )
 _TICKER_CANDIDATE = re.compile(r"\b[A-Z]{2,5}\b")
 
-# A bare uppercase token used to be enough to send a question to the market desk, which
-# meant "What is an ETF?" fetched live Yahoo Finance news for a ticker named ETF: a ~1.4s
-# free answer turned into a ~15s network round trip, and the answer came back built on
-# irrelevant market data. Routing now requires evidence of LIVE-DATA INTENT, not merely
-# the shape of a ticker. That is the load-bearing rule; the stoplist below is redundancy
-# for the acronyms that collide with real tickers most often, and it is a heuristic, not
-# a complete list.
+# A bare uppercase token used to be enough to reach the market desk, so "What is an
+# ETF?" fetched Yahoo Finance news for a ticker named ETF - a 1.4s free answer became a
+# 15s round trip built on irrelevant data. Routing now needs evidence of live-data
+# intent, not just ticker shape. That rule does the work; the stoplist below is
+# redundancy for the acronyms that collide with real tickers, and is not exhaustive.
 _LIVE_DATA_SIGNAL = re.compile(
     r"\b(today|now|latest|current|currently|recent|recently|this (?:week|month)|right now)\b", re.I
 )
-# Trade-off worth naming: every entry here is also a string some real ticker could use,
-# so the stoplist trades a small amount of ticker recall for a large amount of acronym
-# precision. That is the right trade here because a missed ticker still gets a sensible
-# general answer, while a false ticker burns a 15s live fetch on a definition question.
+# Every entry here could also be a real ticker, so this trades a little ticker recall
+# for a lot of acronym precision. A missed ticker still gets a sensible general answer;
+# a false ticker burns a 15s live fetch on a definition question.
 _COMMON_ACRONYMS = frozenset({
     "ADR", "AI", "AML", "APR", "APY", "AUM", "CAGR", "CD", "CEO", "CFA", "CFO", "COO",
     "CPI", "CTO", "DCF", "DOW", "EBIT", "EPS", "ESG", "ESOP", "ETF", "ETFS", "EU",

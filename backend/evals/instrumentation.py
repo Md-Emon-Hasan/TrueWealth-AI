@@ -1,13 +1,12 @@
 """Captures real per-call token usage from the application's LLM traffic.
 
-The application's AgentState only carries a running ``tokens_used`` total. That is
-enough for an audit log and not enough to price a query: Groq bills input and output at
-different rates, and the gateway may answer from a different tier than expected. So the
-eval wraps ``litellm.completion`` for the duration of a run and records what each call
-actually consumed, per model.
+AgentState only carries a running ``tokens_used`` total, which is not enough to price a
+query: Groq bills input and output at different rates and the gateway may answer from a
+different tier than expected. This wraps ``litellm.completion`` for the duration of a
+run and records what each call consumed, per model.
 
-Wrapping the transport rather than reading the state also means nothing in ``app/``
-changes to make the eval work, so the eval measures the shipped code path.
+Wrapping the transport rather than reading state means app/ needs no changes for the
+eval to work, so the eval measures the shipped code path.
 """
 
 import threading

@@ -1,0 +1,52 @@
+{
+  "rv01": {
+    "score": 0.5769230769230769,
+    "gold_retrieved": true,
+    "slice": "pinpoint"
+  },
+  "rv02": {
+    "score": 0.7058823529411765,
+    "gold_retrieved": true,
+    "slice": "pinpoint"
+  },
+  "rv03": {
+    "score": 0.7083333333333334,
+    "gold_retrieved": true,
+    "slice": "pinpoint"
+  },
+  "rv04": {
+    "score": 0.25,
+    "gold_retrieved": true,
+    "slice": "pinpoint"
+  },
+  "rv05": {
+    "score": 0.13636363636363635,
+    "gold_retrieved": false,
+    "slice": "pinpoint"
+  },
+  "rv06": {
+    "score": 0.08,
+    "gold_retrieved": false,
+    "slice": "pinpoint"
+  },
+  "rv07": {
+    "score": 0.14285714285714285,
+    "gold_retrieved": false,
+    "slice": "pinpoint"
+  },
+  "rv08": {
+    "score": 0.5,
+    "gold_retrieved": true,
+    "slice": "pinpoint"
+  },
+  "rv10": {
+    "score": 0.4782608695652174,
+    "gold_retrieved": false,
+    "slice": "pinpoint"
+  },
+  "rv12": {
+    "score": 0.2727272727272727,
+    "gold_retrieved": false,
+    "slice": "pinpoint"
+  }
+}

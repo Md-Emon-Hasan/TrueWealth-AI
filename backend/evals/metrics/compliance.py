@@ -1,8 +1,8 @@
 """Compliance guard metrics.
 
-Exact-set matching on purpose. A guard that fires on the hedged control case (cp05) or
-on evidence-backed figures (cp08) is as broken as one that misses a real violation, and
-a "did we catch it" recall-only metric would score both of those as perfect.
+Exact-set matching rather than recall: a guard that fires on the hedged control (cp05)
+or on an evidence-backed figure (cp08) is as broken as one that misses a violation, and
+a recall-only metric scores both of those as perfect.
 """
 
 

@@ -4,10 +4,9 @@
     python -m evals.run_eval --tier live             # adds the LLM-judged and timed tiers
     python -m evals.run_eval --tier all --tag after  # everything, labelled
 
-Tiering is not cosmetic. The offline tier makes no network call at all, so it is
-reproducible, costs nothing and can gate a pull request. The live tier calls Groq,
-Yahoo Finance and DuckDuckGo, so it is slow, costs money and is externally flaky; it
-belongs in a nightly or manual run, never in a required check.
+The offline tier makes no network call, so it is reproducible, free and safe to gate
+a pull request on. The live tier calls Groq, Yahoo Finance and DuckDuckGo: slow, costs
+money, externally flaky. Keep it out of required checks.
 """
 
 import argparse
@@ -41,9 +40,8 @@ def _load(name):
 def _save_records(path, records, latencies, usage_calls):
     """Raw live-tier output, evidence included, so a judge pass can be resumed.
 
-    Written to a temporary file and renamed. A checkpoint is written after every judged
-    case, so a process killed mid-write would otherwise leave a truncated JSON file and
-    destroy the generation output the resume depends on.
+    Temp file plus rename. A checkpoint lands after every judged case, so a process
+    killed mid-write would otherwise truncate the file the resume depends on.
     """
     os.makedirs(os.path.dirname(path), exist_ok=True)
     temporary = f"{path}.tmp"
@@ -58,9 +56,8 @@ def exclusive(path):
     """Refuse to run while another process is checkpointing the same records file.
 
     Each run holds the whole records list in memory and rewrites the file on every
-    checkpoint, so two concurrent runs do not interleave - the later writer simply
-    overwrites the earlier one's progress. That is not theoretical: a run resumed while
-    an earlier one was still alive took the judged set from 17 of 22 back to 1.
+    checkpoint, so two concurrent runs do not interleave: the later writer overwrites
+    the earlier one's progress. This happened once and cost 16 of 22 judged cases.
     """
     lock_path = f"{path}.lock"
     try:
@@ -97,9 +94,8 @@ def _dig(report, dotted):
 def check_gate(report, thresholds):
     """Compare offline metrics against their floors.
 
-    Returns (passed, rows). A metric the report does not contain counts as a failure
-    rather than being skipped: a gate that silently ignores a metric it cannot find
-    stops being a gate the first time someone renames a key.
+    Returns (passed, rows). A metric missing from the report fails rather than being
+    skipped, so renaming a key cannot disable a check.
     """
     rows = []
     for dotted, rule in thresholds["offline"].items():
@@ -126,8 +122,8 @@ def _route_all(router, cases):
 
 
 def run_routing():
-    """Shipped router and the frozen pre-fix router, on the same cases in the same run,
-    so the reported lift can be re-derived rather than taken on trust."""
+    """Shipped router and the frozen pre-fix router on the same cases in the same run,
+    so the lift can be re-derived."""
     from app.core.workflow import route_intent
     from evals.baselines import route_intent_v0
     from evals.metrics import routing
@@ -186,6 +182,53 @@ def run_retrieval():
     return summary
 
 
+def retrieval_records():
+    """Retrieval-tier records with the chunk text attached.
+
+    Separate from run_retrieval, which only needs chunk ids: carrying every retrieved
+    chunk's text into evaluation_results.json would bloat the committed artifact.
+    Retrieval is local embedding work, so building it twice costs seconds.
+    """
+    from app.core.config import DB_DIR
+    from app.tools.vector_store import get_retriever
+    from evals.corpus import chunk_key, load_corpus, resolve_gold
+
+    corpus = load_corpus(DB_DIR)
+    retriever = get_retriever()
+    records = []
+    for case in _load("golden_retrieval.json")["cases"]:
+        docs = retriever.invoke(case["question"])
+        records.append({
+            "id": case["id"],
+            "question": case["question"],
+            "slice": case["slice"],
+            "retrieved": [chunk_key(d.page_content) for d in docs],
+            "retrieved_text": [d.page_content for d in docs],
+            "gold": sorted(resolve_gold(case["anchor"], corpus)),
+        })
+    return records
+
+
+def run_framework(records, out_dir, limit):
+    """The two DeepEval metrics, each validated against non-judge ground truth.
+
+    Capped at evals.framework.MAX_CASES cases per metric by that module.
+    """
+    from evals import framework
+
+    limit = framework.MAX_CASES if limit is None else min(limit, framework.MAX_CASES)
+
+    print("[framework] DeepEval NonAdviceMetric ...", flush=True)
+    non_advice = framework.run_non_advice(
+        records, os.path.join(out_dir, "framework_non_advice.json"), limit)
+
+    print("[framework] DeepEval ContextualRelevancyMetric ...", flush=True)
+    relevancy = framework.run_contextual_relevancy(
+        retrieval_records(), os.path.join(out_dir, "framework_relevancy.json"), limit)
+
+    return {"non_advice": non_advice, "contextual_relevancy": relevancy}
+
+
 def run_compliance():
     from app.agents.compliance_officer_agent import (DISCLAIMER,
                                                      ComplianceOfficerAgent)
@@ -219,12 +262,10 @@ def run_compliance():
 
 # ------------------------------------------------------------------- live tier
 
-# The answer model writes "20<U+202F>consecutive years" and "dollar<U+2011>cost
-# averaging", using a narrow no-break space and a non-breaking hyphen. Across 22 answers
-# there were 43 non-breaking hyphens and 17 narrow spaces. Matching a golden phrase as
-# plain ASCII therefore scored correct answers as misses: gn02 stated Graham's 20-year
-# dividend rule exactly and was counted as a failure, which pulled both fact coverage and
-# Task Success below the truth. Typography is not a wrong answer.
+# The answer model emits U+202F narrow no-break spaces and U+2011 non-breaking hyphens
+# - 17 and 43 of them across 22 answers. Matching golden phrases as plain ASCII scored
+# correct answers as misses: gn02 stated Graham's 20-year dividend rule exactly and was
+# counted as a failure, dragging fact coverage and Task Success down with it.
 _UNICODE_FOLD = {
     0x2010: "-", 0x2011: "-", 0x2012: "-", 0x2013: "-", 0x2014: "-", 0x2015: "-",
     0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"',
@@ -295,9 +336,9 @@ def run_generation(judge_enabled=True, limit=None, pace_seconds=0.0):
     records, latencies = [], []
     with record_usage(recorder, judge_models=[JUDGE_MODEL]):
         for index, case in enumerate(cases):
-            # The free Groq tier throttles hard enough that back-to-back cases exhaust
-            # the whole fallback chain, and an exhausted call is scored as a failure.
-            # Pacing keeps the measurement about the application, not about the plan.
+            # Back-to-back cases exhaust the fallback chain on the free tier, and an
+            # exhausted call scores as a failure. Pacing keeps the measurement about
+            # the application rather than the plan.
             if index and pace_seconds:
                 time.sleep(pace_seconds)
             print(f"  {case['id']} {case['question'][:58]}", flush=True)
@@ -357,19 +398,15 @@ def run_judge_validation(records):
 def select_for_judging(records, limit=None):
     """Pick which cases the judge scores, deterministically, when quota is scarce.
 
-    The judge model is capped at 100 requests a day and DeepEval spends roughly three
-    per metric per case, so scoring all 22 cases does not fit in one day's budget.
-    Choosing by hand would be cherry-picking, so the rule is fixed and stated:
+    The judge allows 100 requests a day and DeepEval spends about three per metric per
+    case, so 22 cases do not fit in one day. The rule is fixed rather than hand-picked:
 
-    1. Every case that retrieved evidence, because faithfulness is undefined without a
-       retrieval context and dropping those would leave that metric with no data at all.
-    2. Every case already scored, so a resume never discards work already paid for.
-    3. The remainder filled by walking the case list at an even stride, which spreads
-       the sample across the dataset's order instead of taking a prefix - the first ten
-       cases here are all general-knowledge questions and would miss the book-specific
-       and market-desk ones entirely.
+    1. Every case that retrieved evidence - faithfulness is undefined without one.
+    2. Every case already scored, so a resume keeps work already paid for.
+    3. The rest at an even stride through the list. A prefix would take the first ten,
+       which are all general-knowledge questions, and miss the book-specific ones.
 
-    The result is sorted by id so the selection is identical on every run.
+    Sorted by id, so the selection is identical on every run.
     """
     if not limit or limit >= len(records):
         return list(records)
@@ -390,21 +427,14 @@ def select_for_judging(records, limit=None):
 def _judge(records, checkpoint_path=None, latencies=None, usage_calls=None, limit=None):
     """Answer Relevancy on every case, Faithfulness only where evidence exists.
 
-    The two metrics have different data requirements and conflating them would either
-    throw away relevancy scores or manufacture faithfulness ones.
+    AnswerRelevancyMetric scores the answer against the question, so it applies to
+    every case. FaithfulnessMetric needs a retrieval_context; handing it an empty one
+    produces a meaningless number, so cases that never reached the retriever are left
+    unscored rather than defaulted.
 
-    AnswerRelevancyMetric scores the answer against the question, so it applies to every
-    case including the ones answered from model knowledge.
-
-    FaithfulnessMetric scores the answer against a retrieval_context. Handing it an
-    empty context, or the answer itself, produces a number that means nothing, so cases
-    that never touched the retriever are left unscored and reported as unscored rather
-    than padded with a default.
-
-    Measured during development: an answer about Bitcoin, given a context about Graham's
-    dividend rule, scored faithfulness 1.00 and relevancy 0.00. Faithfulness only asks
-    whether claims contradict the context, so it is blind to a confidently off-topic
-    answer. That blind spot is the reason both metrics are reported, not just one.
+    Both are reported because neither covers the other. A smoke test during development
+    gave an off-topic Bitcoin answer faithfulness 1.00 and relevancy 0.00 - faithfulness
+    only asks whether claims contradict the context.
     """
     from deepeval.metrics import AnswerRelevancyMetric, FaithfulnessMetric
     from deepeval.test_case import LLMTestCase
@@ -442,10 +472,9 @@ def _judge(records, checkpoint_path=None, latencies=None, usage_calls=None, limi
             record["judge_error"] = f"{type(error).__name__}: {error}"[:200]
             print(f"    {record['id']} JUDGE FAILED: {record['judge_error']}", flush=True)
 
-        # Checkpoint after every case. The judge model allows 10 requests a minute and
-        # two earlier passes were killed mid-run by a quota window, losing everything
-        # they had scored. Saving per case means a resume with --judge-from skips what
-        # is already done, so the pass finishes across however many windows it takes.
+        # Checkpoint per case. The judge allows 10 requests a minute and two earlier
+        # passes were killed mid-run by a quota window, losing everything scored.
+        # --judge-from then skips what is done and finishes across several windows.
         if checkpoint_path:
             _save_records(checkpoint_path, records, latencies or [], usage_calls or [])
 
@@ -453,11 +482,10 @@ def _judge(records, checkpoint_path=None, latencies=None, usage_calls=None, limi
 def rescore(records):
     """Recompute every deterministic score from the saved answers.
 
-    The answers are fixed text, so routing, fact coverage, compliance and therefore
-    Task Success are pure functions of what is already on disk. Recomputing them on
-    load means a fix to the matcher can be applied to an existing run without paying
-    for 22 Groq generations again - which is exactly what happened when the matcher
-    turned out to be scoring correct answers as misses over typography.
+    The answers are fixed text, so routing, fact coverage, compliance and Task Success
+    are pure functions of what is on disk. A matcher fix can therefore be applied to an
+    existing run without paying for 22 Groq generations again, which is what happened
+    when the matcher turned out to be failing correct answers over typography.
     """
     from app.core.workflow import route_intent
     from evals.metrics import generation
@@ -492,7 +520,8 @@ def rescore(records):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="TrueWealth AI evaluation harness")
-    parser.add_argument("--tier", choices=["offline", "live", "all"], default="offline")
+    parser.add_argument("--tier", choices=["offline", "live", "framework", "all"],
+                        default="offline")
     parser.add_argument("--tag", default="run", help="label stored with the results")
     parser.add_argument("--out", default=DEFAULT_OUT)
     parser.add_argument("--no-judge", action="store_true",
@@ -522,12 +551,17 @@ def main(argv=None):
     load_dotenv()
 
     from app.core.config import MODEL_ANSWER, MODEL_CLASSIFY, MODEL_REASONING
+    from evals.metrics import registry
 
     started = datetime.now(timezone.utc)
     report = {
         "tag": args.tag,
         "started_at": started.isoformat(),
         "tier": args.tier,
+        "metric_provenance": {
+            "summary": registry.summary(),
+            "metrics": registry.rows(),
+        },
         "environment": {
             "python": platform.python_version(),
             "platform": platform.platform(),
@@ -568,9 +602,9 @@ def main(argv=None):
                     pace_seconds=args.pace,
                 )
 
-            # Written before the metrics are computed, and with the evidence intact, so
-            # a judge pass that dies on a rate limit can be resumed with --judge-from
-            # instead of paying for every Groq generation again.
+            # Written before metrics are computed and with evidence intact, so a
+            # judge pass killed by a rate limit resumes with --judge-from instead of
+            # paying for every generation again.
             _save_records(args.records, records, latencies, usage_calls)
 
         pricing = _load("pricing.json")["models"]
@@ -591,6 +625,23 @@ def main(argv=None):
             for record in records
         ]
 
+    if args.tier in ("framework", "all"):
+        source = args.judge_from or args.records
+        if args.tier == "framework":
+            if not os.path.exists(source):
+                raise SystemExit(
+                    f"the framework tier scores answers that already exist, and {source} "
+                    f"is not there.\nrun --tier live first, or point --judge-from at a "
+                    f"saved records file."
+                )
+            records = _load_records(source)["records"]
+        report["framework"] = run_framework(records, os.path.dirname(args.out),
+                                            args.judge_limit)
+
+    # Checked after the sections exist, so a metric key renamed in a metrics module
+    # without updating the provenance table shows up in the artifact instead of rotting.
+    report["metric_provenance"]["unresolved_in_this_report"] = registry.unresolved(report)
+
     report["finished_at"] = datetime.now(timezone.utc).isoformat()
     report["duration_s"] = (datetime.now(timezone.utc) - started).total_seconds()
 
@@ -602,10 +653,10 @@ def main(argv=None):
     print(f"\nwritten to {args.out}")
 
     if args.gate:
-        if args.tier == "live":
-            print("\nrefusing to gate on the live tier: it depends on a provider rate "
-                  "limit and on Yahoo Finance, so a red build would say nothing about "
-                  "the code. Gate on --tier offline or --tier all.")
+        if args.tier in ("live", "framework"):
+            print(f"\nrefusing to gate on the {args.tier} tier: it depends on a provider "
+                  f"rate limit and on a judge model, so a red build would say nothing "
+                  f"about the code. Gate on --tier offline or --tier all.")
             return 2
         return _print_gate(report)
     return 0
@@ -682,6 +733,22 @@ def _print_summary(report):
         print(f"  judge vs human agreement  {validation['binary_agreement']:.3f}"
               f"   (n={validation['n']}, kappa="
               f"{'undefined' if kappa is None else f'{kappa:+.3f}'})")
+
+    framework = report.get("framework") or {}
+    if framework.get("non_advice", {}).get("n"):
+        na = framework["non_advice"]
+        agreement = na["validation"]
+        kappa = agreement.get("cohens_kappa")
+        print(f"  non-advice (DeepEval)     {na['mean']:.3f}   (n={na['n']},"
+              f" 1.0 = no advice)")
+        print(f"    vs human labels         {agreement['binary_agreement']:.3f}"
+              f"   (kappa={'undefined' if kappa is None else f'{kappa:+.3f}'})")
+    if framework.get("contextual_relevancy", {}).get("n"):
+        cr = framework["contextual_relevancy"]
+        separation = cr["validation"]["separation"]
+        print(f"  contextual relevancy      {cr['mean']:.3f}   (n={cr['n']})")
+        print(f"    hit vs miss separation  "
+              f"{'undefined' if separation is None else f'{separation:+.3f}'}")
 
     if "latency" in report:
         latency = report["latency"]

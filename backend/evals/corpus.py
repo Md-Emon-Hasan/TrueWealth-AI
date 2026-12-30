@@ -1,10 +1,8 @@
 """Resolves retrieval goldens against the live Chroma corpus.
 
-Gold chunks are never stored as Chroma row ids. A row id goes stale the moment the
-index is rebuilt, and a stale gold set silently inflates or deflates recall. Instead a
-golden case stores an ``anchor`` - a verbatim phrase from the book - and the gold set is
-resolved at run time to the sha1 of every chunk containing that phrase. Rebuild the
-index and the goldens still resolve to the same passages.
+Gold chunks are not stored as Chroma row ids, which go stale on reindex and take recall
+with them. A golden case stores an ``anchor``, a verbatim phrase from the book, and the
+gold set resolves at run time to the sha1 of every chunk containing it.
 """
 
 import hashlib

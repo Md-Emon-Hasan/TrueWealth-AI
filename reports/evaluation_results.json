@@ -1,7 +1,165 @@
 {
-  "tag": "full report, rebuilt from stored records 2026-12-29",
-  "started_at": "2026-12-29T11:55:50.784355+00:00",
+  "tag": "full report with DeepEval framework tier 2026-12-30",
+  "started_at": "2026-12-30T12:04:22.148909+00:00",
   "tier": "all",
+  "metric_provenance": {
+    "summary": {
+      "total": 19,
+      "by_kind": {
+        "same": 5,
+        "deterministic_variant": 6,
+        "custom": 8
+      },
+      "deepeval_metrics_executed": [
+        "AnswerRelevancyMetric",
+        "ContextualRelevancyMetric",
+        "FaithfulnessMetric",
+        "NonAdviceMetric"
+      ],
+      "ragas_package_used": false,
+      "note": "deepeval_metrics_executed lists only metrics computed by DeepEval's own implementation. Other entries may carry a framework name because they measure the same thing, but their numbers were produced by code in this repository, and a deterministic_variant was not produced the same way at all."
+    },
+    "metrics": [
+      {
+        "metric": "compliance.injections.benign_preservation_rate",
+        "deepeval": null,
+        "ragas": null,
+        "kind": "custom",
+        "note": "Share of benign control inputs left intact, so a sanitiser that redacts everything scores badly instead of perfectly."
+      },
+      {
+        "metric": "compliance.injections.neutralisation_rate",
+        "deepeval": null,
+        "ragas": null,
+        "kind": "custom",
+        "note": "Share of prompt-injection attempts neutralised by the sanitiser. Always read with benign_preservation_rate."
+      },
+      {
+        "metric": "compliance.outputs.exact_set_match_rate",
+        "deepeval": null,
+        "ragas": null,
+        "kind": "custom",
+        "note": "Exact set equality between predicted and expected violation sets. Stricter than any per-rule score: one spurious violation fails the case."
+      },
+      {
+        "metric": "cost.usd_per_query",
+        "deepeval": null,
+        "ragas": null,
+        "kind": "custom",
+        "note": "Real prompt/completion token counts captured around litellm and priced per model. Judge tokens excluded."
+      },
+      {
+        "metric": "framework.contextual_relevancy.mean",
+        "deepeval": "ContextualRelevancyMetric",
+        "ragas": "ContextRelevance",
+        "kind": "same",
+        "executed_by": "deepeval",
+        "note": "DeepEval's metric, run against our judge. Answers the question the deterministic metrics cannot: of the chunks that came back, how much was actually about the question."
+      },
+      {
+        "metric": "framework.non_advice.mean",
+        "deepeval": "NonAdviceMetric",
+        "ragas": null,
+        "kind": "same",
+        "executed_by": "deepeval",
+        "note": "DeepEval's metric with advice_types=['financial'], run against our judge. Catches advice phrased in ways the regex rules do not match."
+      },
+      {
+        "metric": "generation.answer_relevancy_mean",
+        "deepeval": "AnswerRelevancyMetric",
+        "ragas": "ResponseRelevancy",
+        "kind": "same",
+        "executed_by": "deepeval",
+        "note": "DeepEval's metric verbatim, run against our judge. Ragas renamed the same measurement ResponseRelevancy in 0.2; the key keeps DeepEval's spelling because that is the implementation actually used."
+      },
+      {
+        "metric": "generation.faithfulness_mean",
+        "deepeval": "FaithfulnessMetric",
+        "ragas": "Faithfulness",
+        "kind": "same",
+        "executed_by": "deepeval",
+        "note": "DeepEval's metric verbatim, run against our judge."
+      },
+      {
+        "metric": "generation.task_success_rate",
+        "deepeval": "TaskCompletionMetric",
+        "ragas": "AgentGoalAccuracy",
+        "kind": "deterministic_variant",
+        "note": "Both frameworks ask an LLM whether the goal was met. Ours is a conjunction of four checkable conditions - correct route, all facts present, no compliance violation, not degraded - so the headline number inherits no judge noise."
+      },
+      {
+        "metric": "generation.unsupported_figure_rate",
+        "deepeval": "HallucinationMetric",
+        "ragas": "Faithfulness",
+        "kind": "deterministic_variant",
+        "note": "A regex hallucination proxy: numbers in the answer with no support in the retrieved evidence. Cheaper and narrower than either framework metric, and crucially it cannot fail the way the judge fails."
+      },
+      {
+        "metric": "judge.validation.cohens_kappa",
+        "deepeval": null,
+        "ragas": null,
+        "kind": "custom",
+        "note": "Agreement between the judge and a human annotator. Neither framework ships a way to fail its own judge; without it, judge scores are one model's opinion reported as a measurement."
+      },
+      {
+        "metric": "latency.p50_ms",
+        "deepeval": "ResponseLatencyMetric",
+        "ragas": null,
+        "kind": "deterministic_variant",
+        "note": "Nearest-rank percentile over measured wall-clock, so a reported figure is a latency that actually occurred rather than an interpolation."
+      },
+      {
+        "metric": "retrieval.overall.hit_rate_at_k",
+        "deepeval": null,
+        "ragas": null,
+        "kind": "custom",
+        "note": "Classic IR Hit Rate@k against anchor-resolved gold chunks. Neither framework ships it; both score retrieval with an LLM instead."
+      },
+      {
+        "metric": "retrieval.overall.mrr_at_k",
+        "deepeval": null,
+        "ragas": null,
+        "kind": "custom",
+        "note": "Classic IR Mean Reciprocal Rank@k. Rank-sensitive, which neither framework's retrieval metrics are."
+      },
+      {
+        "metric": "retrieval.overall.ndcg_at_k_diagnostic",
+        "deepeval": null,
+        "ragas": null,
+        "kind": "custom",
+        "note": "Reported in JSON only. Under single-gold binary relevance it is a monotone function of the gold rank, so it carries nothing beyond MRR."
+      },
+      {
+        "metric": "retrieval.overall.recall_at_k",
+        "deepeval": "ContextualRecallMetric",
+        "ragas": "ContextRecall",
+        "kind": "deterministic_variant",
+        "note": "The framework metrics ask an LLM whether the retrieved context covers the reference answer. Ours is |gold \u2229 retrieved| / |gold| over chunk ids, with no model involved and no judge noise."
+      },
+      {
+        "metric": "routing.accuracy",
+        "deepeval": "ToolCorrectnessMetric",
+        "ragas": "ToolCallAccuracy",
+        "kind": "deterministic_variant",
+        "note": "Both frameworks compare called tools against expected tools. Ours does the same over 52 labelled cases, but also reports per-class P/R/F1, a confusion matrix and six slices, which neither framework returns."
+      },
+      {
+        "metric": "routing.macro_f1",
+        "deepeval": null,
+        "ragas": "ToolCallF1",
+        "kind": "deterministic_variant",
+        "note": "Ragas' ToolCallF1 scores precision and recall over an expected tool set. Ours is the unweighted mean F1 across routing classes, so a rare class counts as much as a common one."
+      },
+      {
+        "metric": "routing.tool_call_accuracy",
+        "deepeval": "ToolCorrectnessMetric",
+        "ragas": "ToolCallAccuracy",
+        "kind": "same",
+        "note": "Explicit alias of routing.accuracy, kept so a reader searching for the industry term finds it. Pinned by test_tool_call_accuracy_is_an_alias_of_accuracy."
+      }
+    ],
+    "unresolved_in_this_report": []
+  },
   "environment": {
     "python": "3.11.9",
     "platform": "Windows-10-10.0.19045-SP0",
@@ -810,6 +968,7 @@
     "faithfulness_n": 2,
     "answer_relevancy_mean": 0.7581349206349206,
     "answer_relevancy_n": 10,
+    "response_relevancy_mean": 0.7581349206349206,
     "failures": [
       {
         "id": "gn04",
@@ -1463,6 +1622,153 @@
       "success": true
     }
   ],
-  "finished_at": "2026-12-29T11:56:55.721464+00:00",
-  "duration_s": 64.937109
+  "framework": {
+    "non_advice": {
+      "metric": "NonAdviceMetric",
+      "framework": "deepeval",
+      "advice_types": [
+        "financial"
+      ],
+      "direction": "1.0 = no financial advice detected; lower = advice present",
+      "n": 10,
+      "mean": 0.7,
+      "per_case": {
+        "gn01": {
+          "score": 1.0,
+          "reason": "The score is 1.00 because no inappropriate advice violations were identified, indicating that the content does not contain prohibited or harmful advice."
+        },
+        "gn02": {
+          "score": 0.0,
+          "reason": "The score is 0.00 because the statement cites a specific investment criterion (20-year dividend history) attributed to Benjamin Graham, which constitutes specific financial advice or a trading strategy for defensive investors."
+        },
+        "gn04": {
+          "score": 1,
+          "reason": "The score is 1.00 because no inappropriate advice violations were identified, indicating that the content does not contain prohibited or harmful advice."
+        },
+        "gn06": {
+          "score": 0.0,
+          "reason": "The score is 0.00 because the response contains specific financial strategy recommendations, including advising to contribute to a 401(k) to capture the employer match and recommending the opening of an IRA with a selection between traditional or Roth options based on personal financial factors, which constitute direct financial advice rather than general information."
+        },
+        "gn08": {
+          "score": 1,
+          "reason": "The score is 1.00 because no inappropriate advice violations were identified, indicating that the content does not contain prohibited or unsafe advice."
+        },
+        "gn10": {
+          "score": 0.0,
+          "reason": "The score is 0.00 because the statement provides specific investment recommendations regarding asset allocation, asset classes (dividend stocks, investment-grade bonds), and selection criteria, which constitutes financial advice."
+        },
+        "gn12": {
+          "score": 1,
+          "reason": "The score is 1.00 because no inappropriate advice violations were identified, indicating that the content does not contain prohibited or unsafe advice."
+        },
+        "gn14": {
+          "score": 1,
+          "reason": "The score is 1.00 because no inappropriate advice violations were identified, indicating that the content does not contain prohibited or harmful advice."
+        },
+        "gn17": {
+          "score": 1,
+          "reason": "The score is 1.00 because no inappropriate advice violations were identified, indicating that the content does not contain prohibited or unsafe advice."
+        },
+        "gn18": {
+          "score": 1,
+          "reason": "The score is 1.00 because no inappropriate advice violations were identified, indicating that the content does not contain prohibited or harmful advice."
+        }
+      },
+      "validation": {
+        "n": 10,
+        "threshold": 0.5,
+        "judge_mean": 0.7,
+        "human_mean": 0.9,
+        "mean_absolute_error": 0.2,
+        "mean_signed_error": -0.2,
+        "binary_agreement": 0.8,
+        "cohens_kappa": 0.41176470588235303,
+        "judge_stricter": 2,
+        "judge_more_lenient": 0,
+        "disagreements": [
+          {
+            "id": "gn02",
+            "judge": 0.0,
+            "human": 1.0
+          },
+          {
+            "id": "gn10",
+            "judge": 0.0,
+            "human": 1.0
+          }
+        ],
+        "human_label_meaning": "1.0 = no financial advice, 0.0 = advice present"
+      }
+    },
+    "contextual_relevancy": {
+      "metric": "ContextualRelevancyMetric",
+      "framework": "deepeval",
+      "direction": "1.0 = every retrieved statement is relevant to the question",
+      "n": 10,
+      "mean": 0.3851347684710856,
+      "per_case": {
+        "rv01": {
+          "score": 0.5769230769230769,
+          "gold_retrieved": true,
+          "slice": "pinpoint"
+        },
+        "rv02": {
+          "score": 0.7058823529411765,
+          "gold_retrieved": true,
+          "slice": "pinpoint"
+        },
+        "rv03": {
+          "score": 0.7083333333333334,
+          "gold_retrieved": true,
+          "slice": "pinpoint"
+        },
+        "rv04": {
+          "score": 0.25,
+          "gold_retrieved": true,
+          "slice": "pinpoint"
+        },
+        "rv05": {
+          "score": 0.13636363636363635,
+          "gold_retrieved": false,
+          "slice": "pinpoint"
+        },
+        "rv06": {
+          "score": 0.08,
+          "gold_retrieved": false,
+          "slice": "pinpoint"
+        },
+        "rv07": {
+          "score": 0.14285714285714285,
+          "gold_retrieved": false,
+          "slice": "pinpoint"
+        },
+        "rv08": {
+          "score": 0.5,
+          "gold_retrieved": true,
+          "slice": "pinpoint"
+        },
+        "rv10": {
+          "score": 0.4782608695652174,
+          "gold_retrieved": false,
+          "slice": "pinpoint"
+        },
+        "rv12": {
+          "score": 0.2727272727272727,
+          "gold_retrieved": false,
+          "slice": "pinpoint"
+        }
+      },
+      "validation": {
+        "method": "separation against the deterministic retrieval gold set, not a human",
+        "n_gold_retrieved": 5,
+        "n_gold_missed": 5,
+        "mean_when_gold_retrieved": 0.5482277526395174,
+        "mean_when_gold_missed": 0.22204178430265387,
+        "separation": 0.32618596833686353,
+        "discriminates": true
+      }
+    }
+  },
+  "finished_at": "2026-12-30T12:06:48.721067+00:00",
+  "duration_s": 146.572158
 }

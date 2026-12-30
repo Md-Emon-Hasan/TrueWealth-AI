@@ -8,12 +8,10 @@ def query_llm(state: AgentState):
     llm = get_llm("answer")
     ctx = "\n".join(state['conversation_history'])
 
-    # The instruction to never express uncertainty used to make the string "I don't know"
-    # impossible, and that string is the only thing that routes a question to the
-    # retriever. The result was that the RAG index over The Intelligent Investor was
-    # built, shipped and never queried. An explicit escape hatch keeps the confident
-    # tone for everything the model does know, and lets the graph reach the book for
-    # everything it does not.
+    # "I don't know" is the only string that routes a question to the retriever, and
+    # the old prompt forbade expressing uncertainty, so the RAG index was built,
+    # shipped and never queried. The escape hatch below keeps the confident tone for
+    # what the model knows and lets the graph reach the book for what it does not.
     prompt = f"""You are a trusted, knowledgeable, and insightful AI-powered financial advisor.
 
 Client's Financial History & Discussion:

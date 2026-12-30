@@ -1,12 +1,11 @@
-"""Frozen pre-fix implementations, kept only so the report's lift stays reproducible.
+"""Frozen pre-fix implementations, so the report's lift stays reproducible.
 
-A "before" number quoted from a deleted code state cannot be re-checked by anyone, and
-it silently goes stale the moment the dataset grows - which happened here: the routing
-set went from 48 to 52 cases mid-run, and the two numbers were no longer comparable.
-Keeping the old router here means before and after are always measured on the same
-dataset in the same run.
+A "before" number from a deleted code state cannot be re-checked, and it goes stale as
+soon as the dataset grows. That happened here: the routing set went from 48 to 52 cases
+mid-run. Keeping the old router means before and after are measured on the same cases
+in the same run.
 
-Nothing in app/ imports this. It is history, not a code path.
+Nothing in app/ imports this.
 """
 
 import re

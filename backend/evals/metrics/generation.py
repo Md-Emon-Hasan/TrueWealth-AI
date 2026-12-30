@@ -1,19 +1,14 @@
 """Generation-side metrics.
 
-Task Success is deterministic on purpose, so the headline number does not inherit the
-judge's noise. The judge-scored metrics (faithfulness, answer relevancy) are aggregated
-here but kept in their own columns.
-
-The unsupported-figure check deliberately does NOT import the application's own
-FIGURE_PATTERN. Reusing the app's regex would only ever measure whether the app agrees
-with itself; an independent pattern can catch figures the app's guard misses, which is
-the entire point of having the metric.
+Task Success is deterministic so the headline number does not inherit judge noise. The
+judge-scored metrics are aggregated here but kept in their own columns.
 """
 
 import re
 
-# Independent of app.agents.due_diligence_agent.FIGURE_PATTERN by design. Broader: also
-# catches bare multipliers ("15 times earnings") and ratios the app's version ignores.
+# Not app.agents.due_diligence_agent.FIGURE_PATTERN: reusing the app's regex would only
+# measure whether the app agrees with itself. This one is broader and also catches bare
+# multipliers ("15 times earnings").
 FIGURE_PATTERN = re.compile(
     r"\$\s?\d[\d,]*(?:\.\d+)?"
     r"|\b\d+(?:\.\d+)?\s?%"
@@ -97,13 +92,17 @@ def evaluate(results):
             sum(1 for r in with_figures if r["unsupported_figures"]), len(with_figures)
         ),
         # Counted separately: relevancy applies to every case, faithfulness only to the
-        # ones that retrieved a context. A single "judged_cases" number alongside both
-        # means read as the sample size for both, and it is not.
+        # ones that retrieved a context, so a single judged_cases count would misstate
+        # one of them.
         "faithfulness_mean": _mean([r.get("faithfulness") for r in results]),
         "faithfulness_n": sum(1 for r in results if r.get("faithfulness") is not None),
         "answer_relevancy_mean": _mean([r.get("answer_relevancy") for r in results]),
         "answer_relevancy_n": sum(1 for r in results
                                   if r.get("answer_relevancy") is not None),
+        # Ragas' name for the same measurement. The key above keeps DeepEval's spelling
+        # because DeepEval's implementation is what runs. Pinned by
+        # test_response_relevancy_is_an_alias_of_answer_relevancy.
+        "response_relevancy_mean": _mean([r.get("answer_relevancy") for r in results]),
         "failures": [
             {
                 "id": r["id"], "question": r["question"],

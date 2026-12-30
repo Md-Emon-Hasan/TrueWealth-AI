@@ -1,16 +1,4 @@
 # Offline evaluation harness only. NOT needed to run the application.
-#
-#   pip install -r requirements.txt -r requirements-eval.txt
-#   python -m evals.run_eval --tier all
-#
-# Known conflict, left unresolved on purpose: chromadb 1.5.0 pins posthog<6.0.0 while
-# deepeval pins posthog>=7.0.0. There is no version satisfying both. deepeval wins the
-# install, and the only casualty is chromadb's anonymous telemetry client, which then
-# raises on every call. ANONYMIZED_TELEMETRY=False silences it and nothing in the
-# retrieval path is affected. Install this file in a separate virtualenv if you would
-# rather keep the application's dependency set exactly as requirements.txt specifies.
-deepeval==4.3.7
 
-# deepeval's resolver pulls httpx back to 0.27.0, which breaks the floor litellm and
-# ddgs declare. Reinstalling it afterwards is enough; nothing actually needs 0.27.
+deepeval==4.3.7
 httpx>=0.28.1,<1.0

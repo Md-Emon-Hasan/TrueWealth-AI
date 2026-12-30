@@ -1,16 +1,9 @@
-"""Agreement between the LLM judge and a human annotator.
+"""Judge-vs-human agreement, so judge scores can be checked instead of trusted.
 
-The point of this module is to make it possible for the judge to fail. A harness that
-reports faithfulness and relevancy without ever checking the judge against a human is
-reporting one model's opinion as a measurement.
-
-Two views are computed because they answer different questions:
-
-* Mean absolute error says how far apart the two are on the continuous score.
-* Agreement and Cohen's kappa at the pass threshold say whether they would make the
-  same accept/reject call, which is the decision a threshold-based metric actually
-  drives. Raw agreement alone flatters any pair of raters who both mostly say "pass",
-  so kappa corrects for the agreement chance would produce on its own.
+Two views, because they answer different questions. Mean absolute error compares the
+raw scores. Agreement and Cohen's kappa compare the accept/reject call at the threshold,
+which is the decision a threshold-based metric actually drives; kappa corrects for the
+agreement two raters would reach by chance, which raw agreement does not.
 """
 
 
@@ -34,8 +27,8 @@ def cohens_kappa(pairs):
         for label in labels
     )
     if expected == 1.0:
-        # Both raters used a single label for everything; kappa is undefined rather
-        # than perfect, and returning 1.0 here would be a lie.
+        # Both raters used one label for everything. Kappa is undefined here, and
+        # returning 1.0 would claim perfect agreement that was never demonstrated.
         return None
     return (observed - expected) / (1.0 - expected)
 

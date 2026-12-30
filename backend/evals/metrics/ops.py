@@ -1,12 +1,10 @@
 """Latency and cost.
 
-Latency uses ``time.perf_counter`` at the call site, and percentiles are computed with
-nearest-rank on the sorted sample rather than interpolation, so a reported p95 is always
-a latency that actually happened rather than an average of two that did not.
+Latency comes from ``time.perf_counter`` at the call site. Percentiles use nearest-rank
+on the sorted sample, not interpolation, so a reported p95 is a latency that occurred.
 
-Warm-up runs are discarded by the caller: the first query in a process pays a one-time
-SentenceTransformer load that no real user after the first ever pays, and leaving it in
-inflates the mean by seconds.
+The caller discards the first query of a process: it pays a one-time
+SentenceTransformer load that later queries do not, and it adds seconds to the mean.
 """
 
 import math
